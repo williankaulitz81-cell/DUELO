@@ -514,12 +514,9 @@ function buildWorld() {
   addBox(-25,17,4.4,1.25,1.05,matConcrete);
   addBox(0,-28,5.2,1.15,1.15,matMetal);
   addBox(0,28,5.2,1.15,1.15,matMetal);
-  // Nichos técnicos encostados às paredes, com consoles e painéis legíveis como cenário.
+  // Nichos técnicos simples; usam materiais já inicializados antes de buildWorld().
   for(const z of [-12,12]){
-    addBox(-34,z,2.0,1.65,3.2,matDark);
-    addDetailBox(-32.92,1.22,z, .08,.9,2.25,matTrim);
-    addDetailBox(-32.84,1.48,z, .06,.16,1.65,matAmber);
-    for(let j=0;j<4;j++) addDetailBox(-32.82,.78+j*.16,z-0.72,.05,.045, .32,matWhiteGlow);
+    addBox(-34,z,2.0,1.65,3.2,matMetal);
   }
   // iluminação: contagem fixa de luzes (evita recompilar shaders durante o jogo)
   scene.add(new THREE.HemisphereLight(0xb7d0d4, 0x20272a, 0.68));
