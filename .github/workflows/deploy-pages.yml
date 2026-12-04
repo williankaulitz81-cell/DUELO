@@ -7,6 +7,10 @@ on:
       - "index.html"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Import DUELO free 3D assets"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -19,6 +23,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -34,6 +39,7 @@ jobs:
         run: |
           mkdir site
           cp index.html site/index.html
+          cp -R assets site/assets
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
@@ -42,4 +48,4 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-# Deployment trigger after Pages source configuration.
+# Deploys the game and locally hosted assets to GitHub Pages.
