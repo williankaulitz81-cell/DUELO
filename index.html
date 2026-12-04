@@ -840,7 +840,7 @@ const P = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: RADIUS, h: STAND_H, onGrou
 const keys = {};
 let isLocked = false, mouseDown = false, ads = false, triggerReleased = true;
 const RESERVE_START = [90, 36, 18], RESERVE_CAP = [120, 60, 24], KILL_AMMO = [15, 6, 3];
-let cur = 0, ammo = WEAPONS.map(w => w.mag), reserveAmmo = RESERVE_START.slice(), reloadT = 0, shotT = 0;
+let cur = 0, ammo = WEAPONS.map(w => w.mag), reserveAmmo = RESERVE_START.slice(), reloadT = 0, reloadDuration = 0, shotT = 0;
 let eyeCur = STAND_H - .12, bob = 0, recoilPitch = 0, recoilYaw = 0, kickZ = 0, weaponKick = 0, weaponRoll = 0, flashT = 0, deathRoll = 0;
 let sens = 0.0004 + 5 * 0.00032;
 let respawnT = 0, vig = 0, hitT = 0, centerT = 0;
@@ -850,7 +850,7 @@ let inGame = false;
 
 let streak = 0, sinceHit = 99, stepT = 0, heat = 0, swapT = 0, nextW = null, swayX = 0;
 let zombieWave = 1, zombieAttackT = 0, zombieKills = 0;
-function switchWeapon(i) { if (i === cur || swapT > 0 || !P.alive) return; swapT = .3; nextW = i; reloadT = 0; }
+function switchWeapon(i) { if (i === cur || swapT > 0 || !P.alive) return; swapT = .3; nextW = i; reloadT = 0; reloadDuration = 0; }
 function streakMsg() { streak++; if (streak >= 2) feed('Sequência de ' + streak + ' eliminações'); }
 const SPAWNS = [[-20, -20], [20, 20], [-20, 20], [20, -20], [0, -21], [0, 21], [-22, 0], [22, 0]];
 function pickSpawn() {
@@ -865,11 +865,11 @@ function respawnPlayer() {
   const s = pickSpawn();
   Object.assign(P, { x: s[0], y: 0, z: s[1], vx: 0, vy: 0, vz: 0, hp: 100, alive: true, crouch: false, h: STAND_H });
   P.yaw = Math.atan2(s[0], s[1]); P.pitch = 0;
-  ammo = WEAPONS.map(w => w.mag); reserveAmmo = RESERVE_START.slice(); reloadT = 0; recoilPitch = 0; recoilYaw = 0; deathRoll = 0; eyeCur = STAND_H - .12;
+  ammo = WEAPONS.map(w => w.mag); reserveAmmo = RESERVE_START.slice(); reloadT = 0; reloadDuration = 0; recoilPitch = 0; recoilYaw = 0; deathRoll = 0; eyeCur = STAND_H - .12;
   setWeapon(cur);
 }
 function setWeapon(i) {
-  cur = i; reloadT = 0; guns.forEach((g, k) => { g.visible = k === i; }); $('wName').textContent = WEAPONS[i].name;
+  cur = i; reloadT = 0; reloadDuration = 0; guns.forEach((g, k) => { g.visible = k === i; }); $('wName').textContent = WEAPONS[i].name;
 }
 
 /* ---------- inimigo (remoto ou bot) ---------- */
@@ -960,7 +960,7 @@ function updateHud(dt) {
   const hp = Math.max(0, Math.round(P.hp)); $('hpNum').textContent = hp; $('hpBar').style.width = hp + '%'; $('hp').classList.toggle('low', hp <= 30);
   const a = $('ammoNum'); a.textContent = ammo[cur]; a.classList.toggle('empty', ammo[cur] === 0);
   $('reserveNum').textContent = '/ ' + reserveAmmo[cur];
-  $('reload').firstElementChild.style.width = reloadT > 0 ? (100 * (1 - reloadT / WEAPONS[cur].reload)) + '%' : '0';
+  $('reload').firstElementChild.style.width = reloadT > 0 && reloadDuration > 0 ? (100 * (1 - reloadT / reloadDuration)) + '%' : '0';
   $('reload').style.visibility = reloadT > 0 ? 'visible' : 'hidden';
   $('crosshair').classList.toggle('ads', ads);
 }
@@ -1118,7 +1118,8 @@ function shoot() {
 }
 function startReload() {
   if (reloadT > 0 || ammo[cur] >= WEAPONS[cur].mag || reserveAmmo[cur] <= 0 || !P.alive) return;
-  reloadT = WEAPONS[cur].reload; sfxReload();
+  reloadDuration = cur === 2 ? .58 : WEAPONS[cur].reload;
+  reloadT = reloadDuration; sfxReload();
 }
 
 /* ---------- bot (modo treino) ---------- */
@@ -1214,9 +1215,19 @@ function updatePlayer(dt) {
     reloadT -= dt;
     if (reloadT <= 0) {
       reloadT = 0;
-      const missing = WEAPONS[cur].mag - ammo[cur];
-      const loaded = Math.min(missing, reserveAmmo[cur]);
-      ammo[cur] += loaded; reserveAmmo[cur] -= loaded;
+      if (cur === 2) {
+        // Escopeta: inserir um cartucho por vez; o jogador pode interromper para disparar.
+        if (reserveAmmo[cur] > 0 && ammo[cur] < WEAPONS[cur].mag) {
+          ammo[cur]++; reserveAmmo[cur]--;
+          if (ammo[cur] < WEAPONS[cur].mag && reserveAmmo[cur] > 0 && (!mouseDown || !triggerReleased)) {
+            reloadDuration = .58; reloadT = reloadDuration; sfxReload();
+          } else reloadDuration = 0;
+        } else reloadDuration = 0;
+      } else {
+        const missing = WEAPONS[cur].mag - ammo[cur];
+        const loaded = Math.min(missing, reserveAmmo[cur]);
+        ammo[cur] += loaded; reserveAmmo[cur] -= loaded; reloadDuration = 0;
+      }
     }
   }
   if (isLocked && mouseDown && shotT <= 0 && reloadT <= 0 && swapT <= 0) {
@@ -1240,9 +1251,9 @@ function placeCamera(dt, mv) {
   gunRoot.visible = P.alive;
   const to = ads ? ADSP[cur] : HIP[cur];
   gunRoot.position.x += (to.x + bobX * (ads ? .2 : 1) - gunRoot.position.x) * Math.min(1, 16 * dt);
-  const rl = reloadT > 0 ? Math.sin(Math.PI * (1 - reloadT / WEAPONS[cur].reload)) : 0;
+  const reloadP = reloadT > 0 && reloadDuration > 0 ? 1 - reloadT / reloadDuration : 0;
+  const rl = reloadT > 0 ? Math.sin(Math.PI * reloadP) : 0;
   // A arma baixa e inclina durante a recarga; o movimento varia conforme o peso da arma.
-  const reloadP = reloadT > 0 ? 1 - reloadT / WEAPONS[cur].reload : 0;
   const reloadDip = Math.sin(Math.PI * reloadP);
   const reloadTurn = Math.sin(Math.PI * clamp(reloadP * 1.12, 0, 1));
   const reloadWeight = cur === 2 ? 1.18 : cur === 1 ? .78 : 1;
