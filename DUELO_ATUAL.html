@@ -1118,12 +1118,12 @@ addEventListener('keydown',e=>{
  else if(e.code==='ArrowUp')editorNudge('z',-step);else if(e.code==='ArrowDown')editorNudge('z',step);
  else if(e.code==='KeyQ')editorRotate(Math.PI/36);else if(e.code==='KeyE')editorRotate(-Math.PI/36);
  else if(e.code==='PageUp')editorNudge('y',step);else if(e.code==='PageDown')editorNudge('y',-step);
- else if(e.code==='Delete'){editorSelected.visible=false;BOXES=BOXES.filter(b=>b.editorOwner!==editorSelected);editorSelected.userData.editorCollider=null;editorSelect(null);}
+ else if(e.code==='Delete'){editorSelected.visible=false;for(let i=BOXES.length-1;i>=0;i--)if(BOXES[i].editorOwner===editorSelected)BOXES.splice(i,1);editorSelected.userData.editorCollider=null;editorSelect(null);}
 });
 addEventListener('keyup',e=>{editorKeys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in editorKeys)editorKeys[k]=false;});
 $('btnEditor').onclick=editorEnter;$('editorSave').onclick=editorSave;$('editorExit').onclick=editorExit;
-$('editorDuplicate').onclick=editorDuplicate;$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;BOXES=BOXES.filter(b=>b.editorOwner!==editorSelected);editorSelected.userData.editorCollider=null;editorSelect(null);}};
+$('editorDuplicate').onclick=editorDuplicate;$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;for(let i=BOXES.length-1;i>=0;i--)if(BOXES[i].editorOwner===editorSelected)BOXES.splice(i,1);editorSelected.userData.editorCollider=null;editorSelect(null);}};
 $('editorRestore').onclick=()=>{if(confirm('Apagar as alterações salvas e recarregar o cenário original?')){try{localStorage.removeItem(editorStoreKey);localStorage.removeItem('duelo-admin-scene-v1');}catch(e){}location.reload();}};
 $('edXm').onclick=()=>editorNudge('x',-1);$('edXp').onclick=()=>editorNudge('x',1);
 $('edYm').onclick=()=>editorNudge('y',-1);$('edYp').onclick=()=>editorNudge('y',1);
