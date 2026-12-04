@@ -1224,6 +1224,11 @@ function updatePlayer(dt) {
   if (P.onGround && mv > 1.5) { stepT -= dt * mv; if (stepT <= 0) { stepT = 2.8; tone(rnd(70, 95), .07, 'sine', P.crouch ? .02 : .07, 45); } } 
   // armas
   shotT -= dt;
+  // A escopeta permite interromper a recarga com um novo clique,
+  // desde que já exista ao menos um cartucho no carregador.
+  if (cur === 2 && reloadT > 0 && mouseDown && triggerReleased && ammo[cur] > 0) {
+    reloadT = 0; reloadDuration = 0;
+  }
   if (reloadT > 0) {
     reloadT -= dt;
     if (reloadT <= 0) {
