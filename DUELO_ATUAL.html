@@ -1651,7 +1651,7 @@ for (const side of [-1, 1]) {
     addDetailBox(x - 3.35, 2.65, side * (ARENA + .91), .10, 2.25, .12, matTrim);
     addDetailBox(x + 3.35, 2.65, side * (ARENA + .91), .10, 2.25, .12, matTrim);
     // pequenos indicadores âmbar de setor
-    addDetailBox(x - 2.65, 3.48, side * 50.86, .42, .10, .035, matAmber);
+    addDetailBox(x - 2.65, 3.48, side * (ARENA + .86), .42, .10, .035, matAmber);
   }
   for (let z = -35; z <= 35; z += 14) {
     addDetailBox(side * (ARENA + .985), 2.65, z, .045, 2.35, 7.2, matPanel);
@@ -1661,10 +1661,10 @@ for (const side of [-1, 1]) {
 }
 // Reforços diagonais nos cantos superiores e calhas de cabos no teto.
 for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-  const brace = addDetailBox(sx * 43.8, 6.25, sz * 43.8, .34, .34, 13.5, matTrim, -sz * sx * Math.PI / 4);
+  const brace = addDetailBox(sx * (ARENA - 5.8), 6.25, sz * (ARENA - 5.8), .34, .34, 13.5, matTrim, -sz * sx * Math.PI / 4);
   brace.rotation.z = sx * -.18;
-  addDetailBox(sx * 48.7, 4.7, sz * 48.7, .42, 4.8, .42, matDark);
-  addDetailBox(sx * 48.35, 4.7, sz * 48.7, .12, 4.8, .12, matTrim);
+  addDetailBox(sx * (ARENA - 1.3), 4.7, sz * (ARENA - 1.3), .42, 4.8, .42, matDark);
+  addDetailBox(sx * (ARENA - 1.65), 4.7, sz * (ARENA - 1.3), .12, 4.8, .12, matTrim);
 }
 // Luminárias lineares suspensas: luz visual limpa e dois focos estáticos adicionais.
 for (const z of [-24, 0, 24]) {
