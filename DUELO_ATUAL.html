@@ -737,9 +737,10 @@ const sfxReload = () => { sfxClick(); setTimeout(() => tone(520, .05, 'square', 
 
 /* ---------- armas ---------- */
 const WEAPONS = [
-  { name: 'RIFLE', dmg: 18, rate: .095, mag: 30, reload: 1.7, auto: true, spread: .012, adsSpread: .004, kick: .0075, drift: .0025 },
-  { name: 'PISTOLA', dmg: 34, rate: .26, mag: 12, reload: 1.2, auto: false, spread: .008, adsSpread: .002, kick: .016, drift: .001 },
-  { name: 'ESCOPETA', dmg: 11, pellets: 8, rate: .85, mag: 6, reload: 2.2, auto: false, spread: .05, adsSpread: .03, kick: .035, drift: .004 }
+  // Cada arma tem alcance efetivo, queda de dano e recuo próprios.
+  { name: 'RIFLE', dmg: 18, rate: .095, mag: 30, reload: 1.7, auto: true, spread: .012, adsSpread: .0035, kick: .0085, drift: .0018, range: 110, falloffStart: 28, falloffEnd: 90, minDamage: .62 },
+  { name: 'PISTOLA', dmg: 34, rate: .26, mag: 12, reload: 1.2, auto: false, spread: .008, adsSpread: .0018, kick: .016, drift: .0008, range: 75, falloffStart: 20, falloffEnd: 60, minDamage: .55 },
+  { name: 'ESCOPETA', dmg: 11, pellets: 8, rate: .85, mag: 6, reload: 2.2, auto: false, spread: .05, adsSpread: .027, kick: .035, drift: .0025, range: 38, falloffStart: 7, falloffEnd: 30, minDamage: .18 }
 ];
 const gunMatBody = new THREE.MeshStandardMaterial({ color: 0x23282b, roughness: .45, metalness: .75, envMapIntensity: .9 });
 const gunMatDark = new THREE.MeshStandardMaterial({ color: 0x101214, roughness: .6, metalness: .5, envMapIntensity: .6 });
@@ -798,7 +799,7 @@ const P = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: RADIUS, h: STAND_H, onGrou
 const keys = {};
 let isLocked = false, mouseDown = false, ads = false, triggerReleased = true;
 let cur = 0, ammo = WEAPONS.map(w => w.mag), reloadT = 0, shotT = 0;
-let eyeCur = STAND_H - .12, bob = 0, recoilPitch = 0, kickZ = 0, flashT = 0, deathRoll = 0;
+let eyeCur = STAND_H - .12, bob = 0, recoilPitch = 0, recoilYaw = 0, kickZ = 0, flashT = 0, deathRoll = 0;
 let sens = 0.0004 + 5 * 0.00032;
 let respawnT = 0, vig = 0, hitT = 0, centerT = 0;
 let sMe = 0, sEn = 0, matchOver = false;
@@ -1021,8 +1022,8 @@ function resetMatch() {
   respawnPlayer(); if (mode === 'bot') spawnBot();
   if (inGame && !isLocked) $('pause').classList.remove('hidden');
 }
-function traceShot(o, d) {
-  const wall = rayWorld(o, d, 150); const tw = wall ? wall.t : 150; let out = { t: tw, wall, head: false, enemy: false };
+function traceShot(o, d, maxDist = 150) {
+  const wall = rayWorld(o, d, maxDist); const tw = wall ? wall.t : maxDist; let out = { t: tw, wall, head: false, enemy: false };
   if (E.alive && E.has) {
     const hh = E.crouch ? CROUCH_H : STAND_H;
     const tb = rayBox(o.x, o.y, o.z, d.x, d.y, d.z, E.x - .38, E.y, E.z - .38, E.x + .38, E.y + hh - .4, E.z + .38);
@@ -1038,22 +1039,30 @@ function shoot() {
   const o = new THREE.Vector3(), d0 = new THREE.Vector3(); camera.getWorldPosition(o); camera.getWorldDirection(d0);
   const moving = Math.hypot(P.vx, P.vz) > 1.2;
   const sp = (ads ? w.adsSpread : w.spread) * (moving ? 1.8 : 1) * (P.onGround ? 1 : 2.2) * (P.crouch ? .7 : 1) * (1 + heat);
-  heat = Math.min(heat + (w.auto ? .28 : .1), 1.5); ejectShell();
+  heat = Math.min(heat + (w.auto ? .28 : w.pellets ? .18 : .1), 1.5); ejectShell();
   const mz = guns[cur].userData.muzzle.clone(); guns[cur].localToWorld(mz);
+  const q = camera.getWorldQuaternion(new THREE.Quaternion());
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
   let total = 0, anyHead = false, firstEnd = null;
-  for (let i = 0; i < (w.pellets || 1); i++) {       // escopeta dispara vários projéteis
+  for (let i = 0; i < (w.pellets || 1); i++) {       // cada chumbo da escopeta tem trajetória própria
     const d = d0.clone();
-    d.x += (Math.random() - .5) * 2 * sp; d.y += (Math.random() - .5) * 2 * sp; d.z += (Math.random() - .5) * 2 * sp; d.normalize();
-    const r = traceShot(o, d), end = o.clone().addScaledVector(d, Math.min(r.t, 150));
+    d.addScaledVector(right, (Math.random() - .5) * 2 * sp);
+    d.addScaledVector(up, (Math.random() - .5) * 2 * sp);
+    d.normalize();
+    const r = traceShot(o, d, w.range), end = o.clone().addScaledVector(d, Math.min(r.t, w.range));
     if (!firstEnd) firstEnd = end; addTracer(mz, end);
     if (r.enemy) {
-      const fall = w.pellets ? clamp(1 - r.t / 28, .15, 1) : 1;      // escopeta perde força com a distância
-      total += w.dmg * fall * (r.head ? (w.pellets ? 1.5 : 2) : 1); anyHead = anyHead || r.head; burst(end, 3, 0xd05a3a, 2, null);
+      const rangeFactor = clamp(1 - Math.max(0, r.t - w.falloffStart) / (w.falloffEnd - w.falloffStart), w.minDamage, 1);
+      total += w.dmg * rangeFactor * (r.head ? (w.pellets ? 1.5 : 2) : 1);
+      anyHead = anyHead || r.head; burst(end, 3, 0xd05a3a, 2, null);
     } else if (r.wall) { if (r.wall.b && r.wall.b.glass) breakGlass(r.wall.b.gi, true); else impact(end, r.wall.n); }
   }
   sfxShot(cur, 1);
   guns[cur].userData.flash.visible = true; guns[cur].userData.flash.rotation.z = rnd(0, 6.28); flashT = .05; muzzleLight.intensity = 5;
-  kickZ = Math.min(kickZ + (w.pellets ? .07 : .035), .1); recoilPitch += w.kick * (ads ? .6 : 1); P.yaw += rnd(-1, 1) * (w.drift || .0015);
+  kickZ = Math.min(kickZ + (w.pellets ? .085 : .04), .12);
+  recoilPitch += w.kick * (ads ? .6 : 1);
+  recoilYaw += rnd(-1, 1) * w.drift;
   netSend({ t: 'f', w: cur, o: [r2(mz.x), r2(mz.y), r2(mz.z)], e: [r2(firstEnd.x), r2(firstEnd.y), r2(firstEnd.z)] });
   if (total > 0) {
     total = Math.round(total);
@@ -1163,9 +1172,11 @@ function updatePlayer(dt) {
 function placeCamera(dt, mv) {
   const target = P.alive ? P.h - .12 : .3; eyeCur += (target - eyeCur) * Math.min(1, 14 * dt);
   const bobY = P.alive ? Math.sin(bob * 2) * .022 * Math.min(1, mv / 5) : 0, bobX = P.alive ? Math.cos(bob) * .012 * Math.min(1, mv / 5) : 0;
-  recoilPitch = Math.max(0, recoilPitch - (recoilPitch * 7 + .01) * dt); kickZ = Math.max(0, kickZ - dt * .5);
+  recoilPitch = Math.max(0, recoilPitch - (recoilPitch * 7 + .01) * dt);
+  recoilYaw *= Math.exp(-9 * dt);
+  kickZ = Math.max(0, kickZ - dt * .5);
   camera.position.set(P.x, P.y + eyeCur + bobY, P.z);
-  camera.rotation.set(P.pitch + recoilPitch, P.yaw, deathRoll, 'YXZ');
+  camera.rotation.set(P.pitch + recoilPitch, P.yaw + recoilYaw, deathRoll, 'YXZ');
   const targetFov = ads ? 58 : 78; camera.fov += (targetFov - camera.fov) * Math.min(1, 14 * dt); camera.updateProjectionMatrix();
   if (swapT > 0) { swapT -= dt; if (nextW !== null && swapT <= .15) { setWeapon(nextW); nextW = null; } }
   const swapDip = swapT > 0 ? Math.sin(Math.PI * (1 - swapT / .3)) : 0;
