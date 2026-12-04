@@ -198,7 +198,7 @@ const QUALITY = ['low','med','high'].includes(params.get('q')) ? params.get('q')
 const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const PREFIX = 'duelo-arena-';
 const GOAL = 10;
-const STAND_H = 1.7, CROUCH_H = 1.0, RADIUS = 0.35, ARENA = 25;
+const STAND_H = 1.7, CROUCH_H = 1.0, RADIUS = 0.35, ARENA = 38;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
@@ -492,18 +492,18 @@ const matWhiteGlow = new THREE.MeshBasicMaterial({ color: 0xccecff });
 // Painéis de manutenção nas quatro paredes, sem alterar colisões nem rotas.
 for (const side of [-1, 1]) {
   for (let x = -35; x <= 35; x += 14) {
-    addDetailBox(x, 2.65, side * 50.985, 7.2, 2.35, .045, matPanel);
-    addDetailBox(x, 1.42, side * 50.94, 7.25, .075, .10, matTrim);
-    addDetailBox(x, 3.86, side * 50.94, 7.25, .075, .10, matTrim);
-    addDetailBox(x - 3.35, 2.65, side * 50.91, .10, 2.25, .12, matTrim);
-    addDetailBox(x + 3.35, 2.65, side * 50.91, .10, 2.25, .12, matTrim);
+    addDetailBox(x, 2.65, side * (ARENA + .985), 7.2, 2.35, .045, matPanel);
+    addDetailBox(x, 1.42, side * (ARENA + .94), 7.25, .075, .10, matTrim);
+    addDetailBox(x, 3.86, side * (ARENA + .94), 7.25, .075, .10, matTrim);
+    addDetailBox(x - 3.35, 2.65, side * (ARENA + .91), .10, 2.25, .12, matTrim);
+    addDetailBox(x + 3.35, 2.65, side * (ARENA + .91), .10, 2.25, .12, matTrim);
     // pequenos indicadores âmbar de setor
     addDetailBox(x - 2.65, 3.48, side * 50.86, .42, .10, .035, matAmber);
   }
   for (let z = -35; z <= 35; z += 14) {
-    addDetailBox(side * 50.985, 2.65, z, .045, 2.35, 7.2, matPanel);
-    addDetailBox(side * 50.94, 1.42, z, .10, .075, 7.25, matTrim);
-    addDetailBox(side * 50.94, 3.86, z, .10, .075, 7.25, matTrim);
+    addDetailBox(side * (ARENA + .985), 2.65, z, .045, 2.35, 7.2, matPanel);
+    addDetailBox(side * (ARENA + .94), 1.42, z, .10, .075, 7.25, matTrim);
+    addDetailBox(side * (ARENA + .94), 3.86, z, .10, .075, 7.25, matTrim);
   }
 }
 // Reforços diagonais nos cantos superiores e calhas de cabos no teto.
@@ -644,6 +644,64 @@ industrial();
   room(8,18,'west','SERVER / BLACKSITE',cyanMat);
 })();
 
+/* ---------- expansão arquitetônica: mezanino leste + sala de observação ---------- */
+(function buildUpperEastWing(){
+  const deckY = 2.78, deckTop = 3.0, stairCount = 10, stairRise = .3;
+  const steel = matMetal, concrete = matConcrete, dark = matDark;
+  // Passarela elevada: piso com colisão real e largura suficiente para combate.
+  addBox(22.25,0,4.5,.22,28,steel,deckY);
+  // Escadas norte e sul, com degraus progressivos sólidos (subida por salto).
+  for(let i=0;i<stairCount;i++){
+    const h=(i+1)*stairRise;
+    addBox(22.25,-23.5+i,4.5,h,1.02,steel,0);
+    addBox(22.25,23.5-i,4.5,h,1.02,steel,0);
+    // Faixas antiderrapantes em cada degrau.
+    addDetailBox(22.25,h+.012,-23.5+i,4.1,.025,.72,matAmber);
+    addDetailBox(22.25,h+.012,23.5-i,4.1,.025,.72,matAmber);
+  }
+  // Guarda-corpos contínuos, travessas e montantes metálicos.
+  for(const x of [20.08,24.42]){
+    addBox(x,0,.16,1.02,28,steel,deckTop);
+    for(let z=-13;z<=13;z+=2) addDetailBox(x,3.52,z,.12,.88,.12,matTrim);
+    addDetailBox(x,3.98,0,.12,.08,28,matTrim);
+  }
+  // Pilares e diagonais de sustentação sob a passarela.
+  for(const z of [-11,0,11]){
+    addDetailBox(20.4,1.38,z,.22,2.76,.22,steel);
+    addDetailBox(24.1,1.38,z,.22,2.76,.22,steel);
+    addDetailBox(22.25,.12,z,4.1,.18,.22,dark);
+  }
+  // Sala superior de observação, conectada diretamente à passarela.
+  addBox(30.5,0,12,.22,14,concrete,deckY);
+  // Paredes com entrada oeste de 6 unidades; colisões incluídas.
+  addBox(24.65,0,.3,3.3,4.0,steel,deckTop);
+  addBox(24.65,-5,.3,3.3,4.0,steel,deckTop);
+  addBox(24.65,5,.3,3.3,4.0,steel,deckTop);
+  addBox(30.5,-6.85,12,3.3,.3,steel,deckTop);
+  addBox(30.5,6.85,12,3.3,.3,steel,deckTop);
+  addBox(36.35,0,.3,3.3,14,steel,deckTop);
+  // Cobertura visual, deixando o interior legível e sem bloquear o jogador.
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(12,.18,14),new THREE.MeshStandardMaterial({color:0x11191d,roughness:.82,metalness:.3,side:THREE.DoubleSide}));
+  cap.position.set(30.5,6.42,0);scene.add(cap);
+  // Janelas blindadas, molduras, consoles e painéis de monitoramento.
+  addDetailBox(36.18,5.25,0,.08,1.45,8,matWhiteGlow);
+  addDetailBox(30.5,3.12,-6.55,8,.08,.08,matTrim);
+  addDetailBox(30.5,3.12,6.55,8,.08,.08,matTrim);
+  addDetailBox(29.2,3.62,-3.9,3.2,1.15,.72,dark);
+  addDetailBox(29.2,4.22,-3.9,2.65,.08,.48,matAmber);
+  addDetailBox(33.1,3.58,3.9,3.4,1.05,.72,dark);
+  addDetailBox(33.1,4.14,3.9,2.8,.08,.48,matWhiteGlow);
+  addDetailBox(30.5,5.65,-6.63,4.8,.48,.08,matAmber);
+  for(const z of [-5.5,5.5]){
+    addDetailBox(25.2,5.9,z,.18,.12,1.0,matAmber);
+    addDetailBox(35.7,5.9,z,.18,.12,1.0,matAmber);
+  }
+  // Painel técnico recuado no fundo da sala.
+  addDetailBox(35.95,4.25,0,.06,1.8,2.2,dark);
+  addDetailBox(35.88,4.25,0,.05,1.25,1.55,matTrim);
+  addDetailBox(22.25,3.015,0,2.8,.025,.18,matAmber);
+})();
+
 /* ---------- passe de acabamento 2: ventilação, fixadores e sinalização ---------- */
 // Peças decorativas instanciadas: aumentam a leitura de escala sem criar novas colisões.
 const matBolt = new THREE.MeshStandardMaterial({ color: 0x9aa5a8, metalness: .88, roughness: .32 });
@@ -652,28 +710,28 @@ const matCaution = new THREE.MeshStandardMaterial({ color: 0xd18a25, metalness: 
 const boltGeo = new THREE.CylinderGeometry(.045, .045, .025, 8);
 const bolts = [];
 for (const side of [-1, 1]) for (let x = -35; x <= 35; x += 7) {
-  bolts.push([x, 1.53, side * 50.91, Math.PI / 2, 0, 0]);
-  bolts.push([x, 3.77, side * 50.91, Math.PI / 2, 0, 0]);
+  bolts.push([x, 1.53, side * (ARENA + .91), Math.PI / 2, 0, 0]);
+  bolts.push([x, 3.77, side * (ARENA + .91), Math.PI / 2, 0, 0]);
 }
 for (const side of [-1, 1]) for (let z = -35; z <= 35; z += 7) {
-  bolts.push([side * 50.91, 1.53, z, 0, 0, Math.PI / 2]);
-  bolts.push([side * 50.91, 3.77, z, 0, 0, Math.PI / 2]);
+  bolts.push([side * (ARENA + .91), 1.53, z, 0, 0, Math.PI / 2]);
+  bolts.push([side * (ARENA + .91), 3.77, z, 0, 0, Math.PI / 2]);
 }
 instanced(boltGeo, matBolt, bolts);
 // Grelhas de ventilação nas paredes: moldura escura + lâminas metálicas.
 for (const side of [-1, 1]) {
   for (const x of [-28, 0, 28]) {
-    addDetailBox(x, 5.15, side * 50.91, 5.2, 1.05, .12, matVent);
-    for (let j = 0; j < 6; j++) addDetailBox(x, 4.78 + j * .145, side * 50.82, 4.7, .035, .06, matTrim);
-    addDetailBox(x, 5.72, side * 50.82, 5.35, .08, .08, matTrim);
+    addDetailBox(x, 5.15, side * (ARENA + .91), 5.2, 1.05, .12, matVent);
+    for (let j = 0; j < 6; j++) addDetailBox(x, 4.78 + j * .145, side * (ARENA + .82), 4.7, .035, .06, matTrim);
+    addDetailBox(x, 5.72, side * (ARENA + .82), 5.35, .08, .08, matTrim);
   }
   for (const z of [-28, 0, 28]) {
-    addDetailBox(side * 50.91, 5.15, z, .12, 1.05, 5.2, matVent);
-    for (let j = 0; j < 6; j++) addDetailBox(side * 50.82, 4.78 + j * .145, z, .06, .035, 4.7, matTrim);
+    addDetailBox(side * (ARENA + .91), 5.15, z, .12, 1.05, 5.2, matVent);
+    for (let j = 0; j < 6; j++) addDetailBox(side * (ARENA + .82), 4.78 + j * .145, z, .06, .035, 4.7, matTrim);
   }
 }
 // Faixas de advertência e batentes nas entradas de manutenção.
-for (const [x, z, rot] of [[-18, -50.82, 0], [18, 50.82, Math.PI], [50.82, -18, -Math.PI/2], [-50.82, 18, Math.PI/2]]) {
+for (const [x, z, rot] of [[-18, -(ARENA + .82), 0], [18, (ARENA + .82), Math.PI], [(ARENA + .82), -18, -Math.PI/2], [-(ARENA + .82), 18, Math.PI/2]]) {
   const g = new THREE.Group(); g.position.set(x, .045, z); g.rotation.y = rot; scene.add(g);
   const base = new THREE.Mesh(new THREE.BoxGeometry(5.8, .035, .42), matDark); g.add(base);
   for (let k = -2; k <= 2; k++) {
@@ -1025,6 +1083,9 @@ function buildCombatant(showHead=true,showArms=true) {
 }
 const enemyRig=buildCombatant(true,true),enemyG=enemyRig.root;
 const localRig=buildCombatant(false,false),localG=localRig.root;
+// Flash de disparo do bot: objeto explícito usado por botFire() e updateFx().
+E.flash = new THREE.Mesh(new THREE.SphereGeometry(.12,8,6), new THREE.MeshBasicMaterial({color:0xffa34a,transparent:true,opacity:.95}));
+E.flash.visible = false; E.flash.scale.set(1.8,.65,.65); scene.add(E.flash);
 scene.add(enemyG,localG);enemyG.visible=false;localG.visible=false;
 
 /* ---------- efeitos: tracers, faíscas, marcas de tiro (pools fixos) ---------- */
@@ -1327,7 +1388,7 @@ function botFire(dist, a, b) {
   const mz = new THREE.Vector3(E.x - Math.sin(E.yaw) * .8, E.y + 1.2, E.z - Math.cos(E.yaw) * .8);
   const hit = Math.random() < p;
   const end = new THREE.Vector3(b.x + (hit ? 0 : rnd(-1.2, 1.2)), b.y - (hit ? .3 : rnd(.2, 1.1)), b.z + (hit ? 0 : rnd(-1.2, 1.2)));
-  addTracer(mz, end); E.flash.visible = true; E.flashT = .05;
+  addTracer(mz, end); E.flash.position.copy(mz); E.flash.visible = true; E.flashT = .05;
   sfxShot(0, clamp(1 - dist / 55, 0, 1) * .8);
   if (hit && P.alive) takeDamage(BDMG[diff]);
 }
