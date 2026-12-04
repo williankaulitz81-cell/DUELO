@@ -125,6 +125,18 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
   <div id="hp"><b id="hpNum">100</b><div class="bar"><i id="hpBar"></i></div></div>
   <div id="ammo"><div class="w" id="wName">RIFLE</div><b id="ammoNum">30</b> <small id="reserveNum">/ 90</small></div>
 </div>
+<div id="touchControls" class="hidden" aria-label="Controles de toque">
+  <div id="stickBase"><i id="stickThumb"></i></div>
+  <div id="touchActions">
+    <button class="touchBtn" data-touch="fire">ATIRAR</button>
+    <button class="touchBtn" data-touch="aim">MIRAR</button>
+    <button class="touchBtn" data-touch="jump">PULAR</button>
+    <button class="touchBtn" data-touch="crouch">AGACHAR</button>
+    <button class="touchBtn" data-touch="reload">RECAR.</button>
+    <button class="touchBtn" data-touch="weapon">ARMA</button>
+  </div>
+  <button id="touchPause" class="touchBtn" aria-label="Pausar">Ⅱ</button>
+</div>
 
 <div id="menu" class="panel">
   <div class="card">
