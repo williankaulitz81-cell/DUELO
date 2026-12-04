@@ -1134,7 +1134,7 @@ function buildExteriorAssetYard(){
     const glow=new THREE.PointLight(0xffc17b,14,20,2);glow.position.set(x+.9,6.45,z);scene.add(glow);
     BOXES.push({x0:x-.22,x1:x+.22,y0:0,y1:7.1,z0:z-.22,z1:z+.22});
   }
-  const signPlate=new THREE.Mesh(new THREE.BoxGeometry(7,.9,.18),frameMat);
+  const signPlate=new THREE.Mesh(new THREE.BoxGeometry(7,.9,.18),fenceMat);
   signPlate.position.set(-82,4.5,-48.9);signPlate.castShadow=true;scene.add(signPlate);
   const signText=new THREE.Mesh(new THREE.BoxGeometry(5.8,.12,.06),matAmber);
   signText.position.set(-82,4.42,-48.78);scene.add(signText);
