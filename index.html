@@ -617,9 +617,16 @@ function buildExterior(){
  const lineMat=new THREE.MeshBasicMaterial({color:0xe8dfbd});
  for(let x=43;x<106;x+=8)flatPlane(x,0,3.5,.13,lineMat,.032);
  for(const z of [-5.55,5.55])flatPlane(75,z,74,.12,lineMat,.032);
+ // Faixa de pedestres elevada apenas visualmente, sem criar degraus invisíveis.
+ for(let i=0;i<7;i++)flatPlane(44.8+i*.92,0,.52,10.4,lineMat,.038);
+ const reflectorMat=new THREE.MeshStandardMaterial({color:0xd9d2b5,metalness:.35,roughness:.38});
+ for(let x=48;x<105;x+=8){const r=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.16),reflectorMat);r.position.set(x,.045,0);r.castShadow=true;scene.add(r);}
+ const jointMat=new THREE.MeshBasicMaterial({color:0x697477});
+ for(const z of [-9.1,9.1])for(let x=44;x<108;x+=4)flatPlane(x,z,.035,3.7,jointMat,.031);
  // Meio-fio elevado separa asfalto e passeio, com colisão real.
  const curbMat=new THREE.MeshStandardMaterial({color:0x727b7d,roughness:.92});
- for(const z of [-6.35,6.35])addBox(75,z,74,.24,.42,curbMat);
+ // Guia baixa: o personagem consegue subir sem ficar preso na calçada.
+ for(const z of [-6.35,6.35])addBox(75,z,74,.24,.14,curbMat);
  // Faixas de retenção, lombada baixa e placas de drenagem.
  for(const x of [46,104])flatPlane(x,0,.22,11.2,lineMat,.045);
  const bumpMat=new THREE.MeshStandardMaterial({color:0x333b3e,roughness:.82});
@@ -745,7 +752,7 @@ function updateVehicle(dt){
  const corners=[[-1.08,-1.88],[1.08,-1.88],[-1.08,1.88],[1.08,1.88]];
  let blocked=false;
  for(const [lx,lz] of corners){const cx=nx+lx*ca+lz*sa,cz=nz-lx*sa+lz*ca;if(collides(cx,0,cz,.42,1.85,WORLD.carCollider)){blocked=true;break;}}
- if(!blocked&&nx<WORLD_BOUNDS-2&&nx>ARENA+1&&Math.abs(nz)<53){
+ if(!blocked&&nx<WORLD_BOUNDS-2&&nx>ARENA-3&&Math.abs(nz)<53){
   car.position.x=nx;car.position.z=nz;
   WORLD.carCollider.x0=nx-2.4;WORLD.carCollider.x1=nx+2.4;WORLD.carCollider.z0=nz-2.4;WORLD.carCollider.z1=nz+2.4;
  }else WORLD.carSpeed=0;
