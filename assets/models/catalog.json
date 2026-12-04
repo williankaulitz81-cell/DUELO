@@ -1,115 +1,151 @@
 {
   "version": 1,
   "source": "https://github.com/Touhid-HZ/shooter-asset-library",
-  "license": "CC0-1.0 (confirm in source repository before redistribution)",
-  "note": "Curated remote asset index. GLB binaries remain hosted in the source library; these entries are not local copies.",
+  "license": "CC0-1.0 as declared by source library",
+  "note": "Curated asset index. Model files are hosted by the source repository and are not copied into this repository yet. The game must load model URLs from this manifest if runtime integration is implemented.",
   "assets": {
     "buildings": [
       {
-        "id": "k-building-barricade-doorway-a",
-        "source": "assets/buildings/k-building-barricade-doorway-a.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-barricade-doorway-a.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-barricade-doorway-a.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-a",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-a.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-a.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-barricade-doorway-b",
-        "source": "assets/buildings/k-building-barricade-doorway-b.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-barricade-doorway-b.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-barricade-doorway-b.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-b",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-b.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-b.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-barricade-doorway-c",
-        "source": "assets/buildings/k-building-barricade-doorway-c.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-barricade-doorway-c.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-barricade-doorway-c.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-c",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-c.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-c.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-barricade-window-a",
-        "source": "assets/buildings/k-building-barricade-window-a.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-barricade-window-a.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-barricade-window-a.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-d",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-d.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-d.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-barricade-window-b",
-        "source": "assets/buildings/k-building-barricade-window-b.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-barricade-window-b.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-barricade-window-b.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-e",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-e.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-e.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-barricade-window-c",
-        "source": "assets/buildings/k-building-barricade-window-c.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-barricade-window-c.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-barricade-window-c.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-f",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-f.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-f.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-border",
-        "source": "assets/buildings/k-building-border.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-border.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-border.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-g",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-g.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-g.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-border-corner",
-        "source": "assets/buildings/k-building-border-corner.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-border-corner.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-border-corner.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-h",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-h.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-h.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-border-corner-diagonal",
-        "source": "assets/buildings/k-building-border-corner-diagonal.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-border-corner-diagonal.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-border-corner-diagonal.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-i",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-i.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-i.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-border-corner-round",
-        "source": "assets/buildings/k-building-border-corner-round.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-border-corner-round.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-border-corner-round.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-j",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-j.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-j.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-border-corner-small",
-        "source": "assets/buildings/k-building-border-corner-small.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-border-corner-small.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-border-corner-small.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-k",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-k.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-k.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
-        "id": "k-building-border-high",
-        "source": "assets/buildings/k-building-border-high.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-building-border-high.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-building-border-high.glb",
-        "pack": "Kenney building",
+        "id": "k-city-industrial-building-l",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-l.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-l.png",
+        "pack": "Kenney city-industrial",
+        "author": "Kenney (kenney.nl)",
+        "license": "CC0"
+      },
+      {
+        "id": "k-city-industrial-building-m",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-m.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-m.png",
+        "pack": "Kenney city-industrial",
+        "author": "Kenney (kenney.nl)",
+        "license": "CC0"
+      },
+      {
+        "id": "k-city-industrial-building-n",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-n.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-n.png",
+        "pack": "Kenney city-industrial",
+        "author": "Kenney (kenney.nl)",
+        "license": "CC0"
+      },
+      {
+        "id": "k-city-industrial-building-o",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-o.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-o.png",
+        "pack": "Kenney city-industrial",
+        "author": "Kenney (kenney.nl)",
+        "license": "CC0"
+      },
+      {
+        "id": "k-city-industrial-building-p",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-p.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-p.png",
+        "pack": "Kenney city-industrial",
+        "author": "Kenney (kenney.nl)",
+        "license": "CC0"
+      },
+      {
+        "id": "k-city-industrial-building-q",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-q.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-q.png",
+        "pack": "Kenney city-industrial",
+        "author": "Kenney (kenney.nl)",
+        "license": "CC0"
+      },
+      {
+        "id": "k-city-industrial-building-r",
+        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/buildings/k-city-industrial-building-r.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/buildings/k-city-industrial-building-r.png",
+        "pack": "Kenney city-industrial",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       }
@@ -117,108 +153,88 @@
     "vehicles": [
       {
         "id": "k-car-ambulance",
-        "source": "assets/vehicles/k-car-ambulance.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-ambulance.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-ambulance.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-ambulance.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-car-delivery",
-        "source": "assets/vehicles/k-car-delivery.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-delivery.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-delivery.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-delivery.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-car-delivery-flat",
-        "source": "assets/vehicles/k-car-delivery-flat.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-delivery-flat.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-delivery-flat.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-delivery-flat.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-car-firetruck",
-        "source": "assets/vehicles/k-car-firetruck.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-firetruck.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-firetruck.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-firetruck.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-car-garbage-truck",
-        "source": "assets/vehicles/k-car-garbage-truck.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-garbage-truck.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-garbage-truck.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-garbage-truck.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-car-hatchback-sports",
-        "source": "assets/vehicles/k-car-hatchback-sports.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-hatchback-sports.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-hatchback-sports.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-hatchback-sports.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-car-police",
-        "source": "assets/vehicles/k-car-police.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-police.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-police.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-police.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-car-sedan",
-        "source": "assets/vehicles/k-car-sedan.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-sedan.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-sedan.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-sedan.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-car-sedan-sports",
-        "source": "assets/vehicles/k-car-sedan-sports.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-sedan-sports.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-sedan-sports.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-sedan-sports.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-car-suv",
-        "source": "assets/vehicles/k-car-suv.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-suv.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-suv.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-suv.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-car-suv-luxury",
-        "source": "assets/vehicles/k-car-suv-luxury.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-suv-luxury.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-suv-luxury.glb",
-        "pack": "Kenney car",
-        "author": "Kenney (kenney.nl)",
-        "license": "CC0"
-      },
-      {
-        "id": "k-car-tractor-police",
-        "source": "assets/vehicles/k-car-tractor-police.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-tractor-police.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/vehicles/k-car-tractor-police.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/vehicles/k-car-suv-luxury.png",
         "pack": "Kenney car",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
@@ -226,163 +242,121 @@
     ],
     "props": [
       {
-        "id": "k-food-barrel",
-        "source": "assets/props/k-food-barrel.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-food-barrel.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-food-barrel.glb",
-        "pack": "Kenney food",
-        "author": "Kenney (kenney.nl)",
-        "license": "CC0"
-      },
-      {
-        "id": "k-food-pizza-box",
-        "source": "assets/props/k-food-pizza-box.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-food-pizza-box.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-food-pizza-box.glb",
-        "pack": "Kenney food",
-        "author": "Kenney (kenney.nl)",
-        "license": "CC0"
-      },
-      {
         "id": "k-furniture-bench",
-        "source": "assets/props/k-furniture-bench.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-bench.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-bench.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-bench.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-furniture-benchcushion",
-        "source": "assets/props/k-furniture-benchcushion.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-benchcushion.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-benchcushion.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-benchcushion.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-furniture-benchcushionlow",
-        "source": "assets/props/k-furniture-benchcushionlow.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-benchcushionlow.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-benchcushionlow.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-benchcushionlow.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-furniture-cardboardboxclosed",
-        "source": "assets/props/k-furniture-cardboardboxclosed.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-cardboardboxclosed.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-cardboardboxclosed.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-cardboardboxclosed.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-furniture-cardboardboxopen",
-        "source": "assets/props/k-furniture-cardboardboxopen.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-cardboardboxopen.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-cardboardboxopen.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-cardboardboxopen.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-furniture-lamproundfloor",
-        "source": "assets/props/k-furniture-lamproundfloor.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lamproundfloor.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-lamproundfloor.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lamproundfloor.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-furniture-lamproundtable",
-        "source": "assets/props/k-furniture-lamproundtable.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lamproundtable.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-lamproundtable.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lamproundtable.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-furniture-lampsquareceiling",
-        "source": "assets/props/k-furniture-lampsquareceiling.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lampsquareceiling.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-lampsquareceiling.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lampsquareceiling.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-furniture-lampsquarefloor",
-        "source": "assets/props/k-furniture-lampsquarefloor.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lampsquarefloor.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-lampsquarefloor.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lampsquarefloor.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-furniture-lampsquaretable",
-        "source": "assets/props/k-furniture-lampsquaretable.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lampsquaretable.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-lampsquaretable.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lampsquaretable.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-furniture-lampwall",
-        "source": "assets/props/k-furniture-lampwall.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lampwall.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-furniture-lampwall.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-furniture-lampwall.png",
         "pack": "Kenney furniture",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-mini-market-fence",
-        "source": "assets/props/k-mini-market-fence.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-mini-market-fence.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-mini-market-fence.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-mini-market-fence.png",
         "pack": "Kenney mini-market",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-mini-market-fence-door-rotate",
-        "source": "assets/props/k-mini-market-fence-door-rotate.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-mini-market-fence-door-rotate.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-mini-market-fence-door-rotate.glb",
-        "pack": "Kenney mini-market",
-        "author": "Kenney (kenney.nl)",
-        "license": "CC0"
-      },
-      {
-        "id": "k-mini-market-shelf-boxes",
-        "source": "assets/props/k-mini-market-shelf-boxes.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-mini-market-shelf-boxes.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-mini-market-shelf-boxes.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-mini-market-fence-door-rotate.png",
         "pack": "Kenney mini-market",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-survival-barrel",
-        "source": "assets/props/k-survival-barrel.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-survival-barrel.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-survival-barrel.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-survival-barrel.png",
         "pack": "Kenney survival",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-survival-barrel-open",
-        "source": "assets/props/k-survival-barrel-open.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-survival-barrel-open.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/props/k-survival-barrel-open.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/props/k-survival-barrel-open.png",
         "pack": "Kenney survival",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
@@ -391,91 +365,49 @@
     "nature": [
       {
         "id": "k-mini-forest-plant",
-        "source": "assets/nature/k-mini-forest-plant.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-plant.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/nature/k-mini-forest-plant.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-plant.png",
         "pack": "Kenney mini-forest",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-mini-forest-rocks-high",
-        "source": "assets/nature/k-mini-forest-rocks-high.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-rocks-high.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/nature/k-mini-forest-rocks-high.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-rocks-high.png",
         "pack": "Kenney mini-forest",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-mini-forest-rocks-low",
-        "source": "assets/nature/k-mini-forest-rocks-low.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-rocks-low.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/nature/k-mini-forest-rocks-low.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-rocks-low.png",
         "pack": "Kenney mini-forest",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-mini-forest-rocks-ramp",
-        "source": "assets/nature/k-mini-forest-rocks-ramp.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-rocks-ramp.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/nature/k-mini-forest-rocks-ramp.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-rocks-ramp.png",
         "pack": "Kenney mini-forest",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-mini-forest-tree",
-        "source": "assets/nature/k-mini-forest-tree.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-tree.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/nature/k-mini-forest-tree.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-tree.png",
         "pack": "Kenney mini-forest",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       },
       {
         "id": "k-mini-forest-tree-high",
-        "source": "assets/nature/k-mini-forest-tree-high.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-tree-high.png",
         "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/nature/k-mini-forest-tree-high.glb",
+        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-mini-forest-tree-high.png",
         "pack": "Kenney mini-forest",
-        "author": "Kenney (kenney.nl)",
-        "license": "CC0"
-      },
-      {
-        "id": "k-nature-cliff-block-rock",
-        "source": "assets/nature/k-nature-cliff-block-rock.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-nature-cliff-block-rock.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/nature/k-nature-cliff-block-rock.glb",
-        "pack": "Kenney nature",
-        "author": "Kenney (kenney.nl)",
-        "license": "CC0"
-      },
-      {
-        "id": "k-nature-cliff-blockcave-rock",
-        "source": "assets/nature/k-nature-cliff-blockcave-rock.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-nature-cliff-blockcave-rock.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/nature/k-nature-cliff-blockcave-rock.glb",
-        "pack": "Kenney nature",
-        "author": "Kenney (kenney.nl)",
-        "license": "CC0"
-      },
-      {
-        "id": "k-nature-cliff-blockdiagonal-rock",
-        "source": "assets/nature/k-nature-cliff-blockdiagonal-rock.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-nature-cliff-blockdiagonal-rock.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/nature/k-nature-cliff-blockdiagonal-rock.glb",
-        "pack": "Kenney nature",
-        "author": "Kenney (kenney.nl)",
-        "license": "CC0"
-      },
-      {
-        "id": "k-nature-cliff-blockhalf-rock",
-        "source": "assets/nature/k-nature-cliff-blockhalf-rock.glb",
-        "preview": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/previews/nature/k-nature-cliff-blockhalf-rock.png",
-        "model": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/nature/k-nature-cliff-blockhalf-rock.glb",
-        "pack": "Kenney nature",
         "author": "Kenney (kenney.nl)",
         "license": "CC0"
       }
