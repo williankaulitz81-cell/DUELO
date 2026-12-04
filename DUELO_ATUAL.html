@@ -312,7 +312,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
-renderer.shadowMap.enabled = false;
+renderer.shadowMap.enabled = QUALITY === 'high';
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
@@ -387,6 +387,7 @@ const matOlive = mkMat(texMetal, .6, .45, 0x7d8f5c), matRust = mkMat(texMetal, .
    Fontes: Poly Haven / Concrete (Rob Tuytel) e Metal Plate 02 (Rob Tuytel).
    Licença dos dois assets: CC0. */
 const polyHavenLoader = new THREE.TextureLoader();
+const PBR_RES = QUALITY === 'high' ? '4k' : QUALITY === 'med' ? '2k' : '1k';
 const polyHavenMaxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 function loadPolyHavenMap(url, colorMap, onReady) {
   polyHavenLoader.load(url, texture => {
@@ -399,7 +400,7 @@ function loadPolyHavenMap(url, colorMap, onReady) {
     onReady(texture);
   }, undefined, error => console.warn('[DUELO] Poly Haven indisponível; mantendo material procedural:', url, error));
 }
-function applyPBRMaps(materials, diffuseUrl, normalUrl, normalStrength = .55) {
+function applyPBRMaps(materials, diffuseUrl, normalUrl, roughnessUrl, normalStrength = .55) {
   loadPolyHavenMap(diffuseUrl, true, texture => {
     for (const material of materials) { material.map = texture; material.needsUpdate = true; }
   });
@@ -411,17 +412,22 @@ function applyPBRMaps(materials, diffuseUrl, normalUrl, normalStrength = .55) {
       material.needsUpdate = true;
     }
   });
+  loadPolyHavenMap(roughnessUrl, false, texture => {
+    for (const material of materials) { material.roughnessMap = texture; material.needsUpdate = true; }
+  });
 }
 applyPBRMaps(
   [matConcrete, matWall, matPillar],
-  'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/concrete/concrete_diff_4k.jpg',
-  'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/concrete/concrete_nor_gl_4k.jpg',
+  `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/${PBR_RES}/concrete/concrete_diff_${PBR_RES}.jpg`,
+  `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/${PBR_RES}/concrete/concrete_nor_gl_${PBR_RES}.jpg`,
+  `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/${PBR_RES}/concrete/concrete_rough_${PBR_RES}.jpg`,
   .48
 );
 applyPBRMaps(
   [matMetal, matOlive, matRust, matBlue],
-  'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/metal_plate_02/metal_plate_02_diff_4k.jpg',
-  'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/metal_plate_02/metal_plate_02_nor_gl_4k.jpg',
+  `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/${PBR_RES}/metal_plate_02/metal_plate_02_diff_${PBR_RES}.jpg`,
+  `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/${PBR_RES}/metal_plate_02/metal_plate_02_nor_gl_${PBR_RES}.jpg`,
+  `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/${PBR_RES}/metal_plate_02/metal_plate_02_rough_${PBR_RES}.jpg`,
   .38
 );
 
@@ -439,7 +445,7 @@ function useRoomEnvironmentFallback() {
 const abbeyHdriLoader = new THREE.TextureLoader();
 abbeyHdriLoader.setCrossOrigin('anonymous');
 abbeyHdriLoader.load(
-  'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/4k/bellapais_abbey_ruins.jpg',
+  `https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/${PBR_RES}/bellapais_abbey_ruins.jpg`,
   texture => {
     texture.mapping = THREE.EquirectangularReflectionMapping;
     texture.colorSpace = THREE.SRGBColorSpace;
