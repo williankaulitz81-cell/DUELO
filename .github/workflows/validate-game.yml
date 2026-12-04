@@ -41,7 +41,7 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const required = ['function shoot()', 'function startReload()', 'function placeCamera()', 'function traceShot(', 'reserveAmmo[cur] -= loaded', 'buildFirstPersonArms'];
+          const required = ['function shoot()', 'function startReload()', 'function placeCamera(', 'function traceShot(', 'reserveAmmo[cur] -= loaded', 'buildFirstPersonArms'];
           const missing = required.filter(token => !html.includes(token));
           if (missing.length) throw new Error('Missing systems: ' + missing.join(', '));
           console.log('Gameplay systems present:', required.length);
