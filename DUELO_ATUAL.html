@@ -509,6 +509,18 @@ function buildWorld() {
   addBox(19, 0, 2, 1.0, 5, matConcrete);
   for (const [x, z] of [[-14, -14], [14, 14], [-14, 14], [14, -14]]) addBox(x, z, 2, 7, 2, matPillar);
 
+  // Coberturas laterais baixas: criam rotas de avanço sem bloquear o centro.
+  addBox(-25,-17,4.4,1.25,1.05,matConcrete);
+  addBox(-25,17,4.4,1.25,1.05,matConcrete);
+  addBox(0,-28,5.2,1.15,1.15,matMetal);
+  addBox(0,28,5.2,1.15,1.15,matMetal);
+  // Nichos técnicos encostados às paredes, com consoles e painéis legíveis como cenário.
+  for(const z of [-12,12]){
+    addBox(-34,z,2.0,1.65,3.2,matDark);
+    addDetailBox(-32.92,1.22,z, .08,.9,2.25,matTrim);
+    addDetailBox(-32.84,1.48,z, .06,.16,1.65,matAmber);
+    for(let j=0;j<4;j++) addDetailBox(-32.82,.78+j*.16,z-0.72,.05,.045, .32,matWhiteGlow);
+  }
   // iluminação: contagem fixa de luzes (evita recompilar shaders durante o jogo)
   scene.add(new THREE.HemisphereLight(0xb7d0d4, 0x20272a, 0.68));
   const sun = new THREE.DirectionalLight(0xd9e8eb, 1.18);
@@ -745,58 +757,58 @@ industrial();
 
 /* ---------- expansão arquitetônica: mezanino leste + sala de observação ---------- */
 (function buildUpperEastWing(){
-  const deckY = 2.78, deckTop = 3.0, stairCount = 10, stairRise = .3;
-  const steel = matMetal, concrete = matConcrete, dark = matDark;
-  // Passarela longitudinal na lateral leste, sem ocupar o centro da arena.
+  const deckY=2.78, deckTop=3.0, stairCount=10, stairRise=.3;
+  const steel=matMetal, concrete=matConcrete, dark=matDark;
+  // Passarela lateral leste.
   addBox(22.25,0,4.5,.22,28,steel,deckY);
-  // Guarda-corpos da passarela.
   for(const x of [20.08,24.42]){
     addBox(x,0,.16,1.02,28,steel,deckTop);
     for(let z=-13;z<=13;z+=2) addDetailBox(x,3.52,z,.12,.88,.12,matTrim);
     addDetailBox(x,3.98,0,.12,.08,28,matTrim);
   }
-  // Dois conectores curtos levam da passarela até os acessos nos cantos.
+  // Patamares largos: sobreposição real com a passarela e com o topo das escadas.
   for(const sign of [-1,1]){
-    const z=sign*14.5;
-    addBox(26.45,z,4.2,.22,3.4,steel,deckY);
-    for(const x of [24.55,28.35]){
-      addDetailBox(x,3.48,z,.10,.82,3.35,matTrim);
-      addDetailBox(x,3.92,z,.10,.08,3.35,matTrim);
+    const z=sign*14.35;
+    addBox(26.45,z,5.2,.24,3.6,steel,deckY);
+    for(const x of [24.0,28.9]){
+      addDetailBox(x,3.48,z,.10,.82,3.5,matTrim);
+      addDetailBox(x,3.92,z,.10,.08,3.5,matTrim);
     }
   }
-  // Escadas agora ficam junto à parede leste, nos cantos norte e sul.
-  const stairX=30.55;
+  // Escadas nos cantos leste. O patamar invade a largura da escada para não haver vão.
+  const stairX=29.3;
   for(let i=0;i<stairCount;i++){
     const h=(i+1)*stairRise;
     const zN=-23.5+i, zS=23.5-i;
-    addBox(stairX,zN,4.5,h,1.02,steel,0);
-    addBox(stairX,zS,4.5,h,1.02,steel,0);
-    addDetailBox(stairX,h+.012,zN,4.1,.025,.72,matAmber);
-    addDetailBox(stairX,h+.012,zS,4.1,.025,.72,matAmber);
+    addBox(stairX,zN,4.5,h,1.04,steel,0);
+    addBox(stairX,zS,4.5,h,1.04,steel,0);
+    addDetailBox(stairX,h+.014,zN,4.12,.028,.76,matAmber);
+    addDetailBox(stairX,h+.014,zS,4.12,.028,.76,matAmber);
   }
-  for(const sign of [-1,1]){
-    const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,10.8),matTrim);
-    rail.position.set(28.28,1.52,sign*19); rail.rotation.x=sign===-1?-.291:.291; scene.add(rail);
-    const rail2=rail.clone(); rail2.position.x=32.82; scene.add(rail2);
+  // Corrimãos acompanham a inclinação e deixam o vão central livre.
+  for(const side of [-1,1]){
+    const x=stairX+side*2.18;
     for(let i=0;i<stairCount;i++){
-      const zN=-23.5+i, zS=23.5-i, h=(i+1)*stairRise+.43;
-      for(const x of [28.28,32.82]){
-        addDetailBox(x,h,zN,.10,.86,.10,matTrim);
-        addDetailBox(x,h,zS,.10,.86,.10,matTrim);
-      }
+      const h=(i+1)*stairRise+.46;
+      const zn=-23.5+i, zs=23.5-i;
+      addDetailBox(x,h,zn,.11,.78,.11,matTrim);
+      addDetailBox(x,h,zs,.11,.78,.11,matTrim);
     }
+    const railN=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,10.8),matTrim);
+    railN.position.set(x,1.78,-18.5); railN.rotation.x=-.291; scene.add(railN);
+    const railS=railN.clone(); railS.position.z=18.5; railS.rotation.x=.291; scene.add(railS);
   }
-  // Estrutura de apoio sob a passarela e os conectores.
+  // Pilares estruturais.
   for(const z of [-11,0,11]){
     addDetailBox(20.4,1.38,z,.22,2.76,.22,steel);
     addDetailBox(24.1,1.38,z,.22,2.76,.22,steel);
     addDetailBox(22.25,.12,z,4.1,.18,.22,dark);
   }
   for(const sign of [-1,1]){
-    addDetailBox(26.45,1.38,sign*14.5,.22,2.76,.22,steel);
-    addDetailBox(26.45,.12,sign*14.5,4.0,.18,.22,dark);
+    addDetailBox(26.45,1.38,sign*14.35,.22,2.76,.22,steel);
+    addDetailBox(26.45,.12,sign*14.35,4.8,.18,.22,dark);
   }
-  // Sala de observação preservada, ligada à passarela pela abertura oeste.
+  // Sala de observação conectada à passarela.
   addBox(30.5,0,12,.22,14,concrete,deckY);
   addBox(24.65,0,.3,3.3,4.0,steel,deckTop);
   addBox(24.65,-5,.3,3.3,4.0,steel,deckTop);
@@ -1589,14 +1601,30 @@ function updateBot(dt) {
   if (E.blocked) { bot.stuckT += dt; if (E.onGround && bot.stuckT > .15) { E.vy = 8.2; bot.stuckT = 0; } if (!los && Math.random() < dt * 2) bot.headT = 0; } else bot.stuckT = 0;
   E.pitch = 0;
 }
-function botFire(dist, a, b) {
-  const p = clamp((.6 - dist * .011) * ACC[diff], .1, .75) * (Math.hypot(P.vx, P.vz) > 2 ? .65 : 1) * (P.crouch ? .8 : 1);
-  const mz = new THREE.Vector3(E.x - Math.sin(E.yaw) * .8, E.y + 1.2, E.z - Math.cos(E.yaw) * .8);
-  const hit = Math.random() < p;
-  const end = new THREE.Vector3(b.x + (hit ? 0 : rnd(-1.2, 1.2)), b.y - (hit ? .3 : rnd(.2, 1.1)), b.z + (hit ? 0 : rnd(-1.2, 1.2)));
-  addTracer(mz, end); E.flash.position.copy(mz); E.flash.visible = true; E.flashT = .05;
-  sfxShot(0, clamp(1 - dist / 55, 0, 1) * .8);
-  if (hit && P.alive) takeDamage(BDMG[diff]);
+function traceBotPlayer(o,d,maxDist){
+  const wall=rayWorld(o,d,maxDist), wallT=wall?wall.t:maxDist;
+  const body=rayBox(o.x,o.y,o.z,d.x,d.y,d.z,P.x-.38,P.y,P.z-.38,P.x+.38,P.y+P.h-.34,P.z+.38);
+  const head=raySphere(o,d,P.x,P.y+P.h-.2,P.z,.23);
+  const tb=body?body.t:Infinity, th=head!==null?head:Infinity;
+  const t=Math.min(tb,th);
+  return t<wallT?{hit:true,t,head:th<=tb+.18,wall:null}:{hit:false,t:wallT,wall};
+}
+function botFire(dist,a,b){
+  const accuracy=clamp((.6-dist*.011)*ACC[diff],.1,.75)*(Math.hypot(P.vx,P.vz)>2?.65:1)*(P.crouch?.8:1);
+  const muzzle=new THREE.Vector3(E.x-Math.sin(E.yaw)*.8,E.y+1.2,E.z-Math.cos(E.yaw)*.8);
+  // Erro de mira vira dispersão física; o tiro só causa dano se atravessar até o jogador.
+  const spread=(1-accuracy)*(dist*.035+.28);
+  const aim=new THREE.Vector3(
+    b.x+rnd(-spread,spread),
+    b.y-.18+rnd(-spread*.55,spread*.55),
+    b.z+rnd(-spread,spread)
+  );
+  const direction=aim.sub(muzzle).normalize();
+  const result=traceBotPlayer(muzzle,direction,Math.min(70,dist+4));
+  const end=muzzle.clone().addScaledVector(direction,result.t);
+  addTracer(muzzle,end); E.flash.position.copy(muzzle); E.flash.visible=true; E.flashT=.05;
+  sfxShot(0,clamp(1-dist/55,0,1)*.8);
+  if(result.hit&&P.alive) takeDamage(BDMG[diff]);
 }
 
 /* ---------- atualização do jogador ---------- */
