@@ -885,10 +885,23 @@ function tone(freq, dur, type = 'sine', vol = .2, slideTo = null) {
 }
 function sfxShot(w, vol = 1) {
   if (!AC || !noiseBuf || vol <= 0.02) return;
-  const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-  s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = w === 0 ? 3200 : w === 2 ? 1500 : 2200; g.gain.value = .55 * vol;
-  s.connect(f).connect(g).connect(AC.destination); s.start(t);
-  tone(w === 2 ? 105 : w === 0 ? 150 : 190, w === 2 ? .22 : .14, 'sine', .5 * vol, 40);
+  const t = AC.currentTime;
+  // Corpo grave do disparo: ruído filtrado com cauda curta e decrescente.
+  const body = AC.createBufferSource(), low = AC.createBiquadFilter(), bodyGain = AC.createGain();
+  body.buffer = noiseBuf; body.playbackRate.value = w === 2 ? .72 : w === 1 ? 1.08 : .92;
+  low.type = 'lowpass'; low.frequency.setValueAtTime(w === 2 ? 1250 : w === 0 ? 2800 : 2100, t);
+  low.frequency.exponentialRampToValueAtTime(420, t + .16);
+  bodyGain.gain.setValueAtTime((w === 2 ? .72 : .5) * vol, t);
+  bodyGain.gain.exponentialRampToValueAtTime(.001, t + (w === 2 ? .24 : .16));
+  body.connect(low).connect(bodyGain).connect(AC.destination); body.start(t);
+  // Estalo agudo inicial para dar definição sem aumentar demais o volume.
+  const crack = AC.createBufferSource(), high = AC.createBiquadFilter(), crackGain = AC.createGain();
+  crack.buffer = noiseBuf; crack.playbackRate.value = w === 2 ? 1.5 : 1.9;
+  high.type = 'highpass'; high.frequency.value = w === 2 ? 1800 : 3600;
+  crackGain.gain.setValueAtTime(.18 * vol, t); crackGain.gain.exponentialRampToValueAtTime(.001, t + .045);
+  crack.connect(high).connect(crackGain).connect(AC.destination); crack.start(t);
+  tone(w === 2 ? 92 : w === 0 ? 118 : 165, w === 2 ? .25 : .17, 'sine', (w === 2 ? .58 : .34) * vol, 38);
+  tone(w === 2 ? 360 : w === 0 ? 620 : 880, .035, 'triangle', .055 * vol, w === 2 ? 180 : 240);
 }
 const sfxHit = () => tone(1500, .05, 'square', .06);
 const sfxHead = () => { tone(2100, .07, 'square', .08); };
@@ -958,6 +971,24 @@ function buildGun(kind) {
     g.add(part(new THREE.CylinderGeometry(.012, .012, .08, 8), gunMatDark, 0, .005, -.23, Math.PI / 2));
     g.add(part(new THREE.BoxGeometry(.075, .08, .25), gunMatGlove, -.005, -.09, .14, .5));
     g.userData.muzzle = new THREE.Vector3(0, .005, -.29);
+  }
+  // Peças secundárias para dar leitura de arma montada, sem depender de texturas externas.
+  if (kind === 0) {
+    // Guarda-mão, trilhos laterais e conjunto de mira do rifle.
+    g.add(part(new THREE.BoxGeometry(.105, .075, .29), gunMatBody, 0, -.005, -.39));
+    g.add(part(new THREE.BoxGeometry(.012, .018, .34), gunMatDark, .058, .005, -.36));
+    g.add(part(new THREE.BoxGeometry(.012, .018, .34), gunMatDark, -.058, .005, -.36));
+    const optic = part(new THREE.CylinderGeometry(.035, .035, .105, 12), gunMatDark, 0, .105, -.17, Math.PI / 2); g.add(optic);
+    g.add(part(new THREE.CylinderGeometry(.023, .023, .012, 12), gunMatGlove, 0, .105, -.225, Math.PI / 2));
+    g.add(part(new THREE.BoxGeometry(.045, .055, .035), gunMatDark, 0, .075, -.58));
+  } else if (kind === 1) {
+    // Ranhuras e mira traseira da pistola.
+    for (let n = 0; n < 4; n++) g.add(part(new THREE.BoxGeometry(.006, .025, .012), gunMatDark, .026, .012, -.145 + n * .035));
+    g.add(part(new THREE.BoxGeometry(.05, .018, .035), gunMatDark, 0, .067, -.2));
+  } else {
+    // Tubo do carregador e anel de proteção da boca da escopeta.
+    g.add(part(new THREE.CylinderGeometry(.018, .018, .39, 10), gunMatDark, .045, -.055, -.48, Math.PI / 2));
+    g.add(part(new THREE.CylinderGeometry(.027, .027, .025, 12), gunMatGlove, 0, .012, -.735, Math.PI / 2));
   }
   // Detalhes de silhueta: trilho superior, mira e conjunto frontal.
   if (kind === 0) {
