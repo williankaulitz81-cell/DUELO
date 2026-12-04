@@ -613,7 +613,8 @@ function buildWorld() {
   }
   const portalTop = new THREE.Mesh(new THREE.BoxGeometry(.28, .24, 12.9), portalMat);
   portalTop.position.set(-38.35, 6.42, 0); portalTop.castShadow = true; scene.add(portalTop);
-  const portalLamp = new THREE.Mesh(new THREE.BoxGeometry(.12, .08, 3.8), matAmber);
+  const portalGlowMat = new THREE.MeshBasicMaterial({ color: 0xff8b38 });
+  const portalLamp = new THREE.Mesh(new THREE.BoxGeometry(.12, .08, 3.8), portalGlowMat);
   portalLamp.position.set(-38.18, 6.18, 0); scene.add(portalLamp);
 
   // Ponto central de disputa: plataforma baixa e núcleo elevado.
