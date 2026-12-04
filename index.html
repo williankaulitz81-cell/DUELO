@@ -189,6 +189,13 @@ select{background:rgba(16,20,23,.7);border:1px solid rgba(233,238,240,.28);color
 #editorAssetList{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:190px;overflow:auto;padding:2px}
 #editorAssetList button{text-align:left;min-height:42px;display:flex;flex-direction:column;justify-content:center;gap:2px}
 #editorAssetList button small{font-size:9px;color:#9aabb0;font-weight:400}
+#editorRemoteAssetList{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:290px;overflow:auto;padding:2px}
+#editorRemoteAssetList button{padding:5px;text-align:left;min-height:105px;display:flex;flex-direction:column;gap:5px;align-items:stretch}
+#editorRemoteAssetList button img{width:100%;height:72px;object-fit:contain;background:#11191d;border-radius:3px}
+#editorRemoteAssetList button span{font-size:10px;line-height:1.25}
+#editorRemoteAssetList button small{font-size:9px;color:#9aabb0;font-weight:400}
+#editorRemoteSearch{width:100%;margin:5px 0;padding:8px;background:#121c21;border:1px solid #ffffff2b;color:#eef3f4;border-radius:5px;font-size:11px}
+#editorRemoteStatus{font-size:10px;color:#ffbd91;min-height:16px;margin:4px 0}
 #editorPanel .editorLinks{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
 #editorPanel .editorLinks a{font-size:10px;color:#ffb27a;text-decoration:none}
 #editorPanel .editorLinks a:hover{text-decoration:underline}
@@ -322,6 +329,14 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
     <button data-asset="target">Alvo de treino<small>Treinamento · colisão</small></button>
     <button data-asset="floodlight">Holofote<small>Iluminação · colisão</small></button>
   </div>
+  <div class="editorSection">MODELOS 3D GRATUITOS · ONLINE</div>
+  <p>Modelos GLB da biblioteca Kenney, carregados da Shooter Asset Library. Selecione um item para inserir no cenário.</p>
+  <input id="editorRemoteSearch" type="search" placeholder="Buscar carro, árvore, prédio..." aria-label="Buscar modelos 3D">
+  <select id="editorRemoteCategory" aria-label="Categoria de modelos 3D">
+    <option value="all">Todas as categorias</option><option value="buildings">Construções</option><option value="vehicles">Veículos</option><option value="props">Objetos e mobiliário</option><option value="nature">Natureza</option>
+  </select>
+  <div id="editorRemoteStatus">Preparando catálogo de modelos…</div>
+  <div id="editorRemoteAssetList"></div>
   <div class="editorSection">IMPORTAR MODELO GRATUITO</div>
   <p>Baixe um modelo em GLB/GLTF de uma biblioteca gratuita e importe o arquivo aqui.</p>
   <input id="editorModelFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json">
@@ -952,6 +967,7 @@ function editorInitTargets(){
   const apply=(o,v)=>{o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;editorSyncCollider(o);};
   for(const o of editorTargets){const v=saved[o.userData.editorId];if(v)apply(o,v);}
   for(const [id,v] of Object.entries(saved)){if(!v.cloneOf||editorTargets.some(o=>o.userData.editorId===id))continue;const source=editorTargets.find(o=>o.userData.editorId===v.cloneOf);if(!source)continue;const clone=source.clone(true);clone.userData.editorId=id;clone.userData.editorSource=v.cloneOf;clone.userData.editorName=(source.userData.editorName||source.name||'Grupo')+' · cópia';scene.add(clone);editorTargets.push(clone);editorCloneCollider(source,clone);apply(clone,v);}
+  editorRestoreRemoteAssets(saved);
  }catch(e){console.warn('[DUELO] Layout salvo não pôde ser carregado.',e);}
 }
 function editorSetBox(b,box){b.x0=box.min.x;b.x1=box.max.x;b.y0=box.min.y;b.y1=box.max.y;b.z0=box.min.z;b.z1=box.max.z;}
@@ -983,7 +999,7 @@ function editorDuplicate(){
  const clone=editorSelected.clone(true);clone.userData.editorId=id;clone.userData.editorSource=source;clone.userData.editorName=(editorSelected.userData.editorName||editorSelected.name||'Objeto')+' · cópia';clone.position.x+=3;scene.add(clone);editorTargets.push(clone);editorCloneCollider(editorSelected,clone);editorSelect(clone);
 }
 function editorSave(){
- const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible,cloneOf:o.userData.editorSource||null,asset:o.userData.editorAsset||null,collider:!!o.userData.editorCollider};
+ const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible,cloneOf:o.userData.editorSource||null,asset:o.userData.editorAsset||null,remoteUrl:o.userData.editorRemoteUrl||null,remoteId:o.userData.editorRemoteId||null,name:o.userData.editorName||o.name||'',collider:!!o.userData.editorCollider};
  try{localStorage.setItem(editorStoreKey,JSON.stringify(data));$('editorSelected').textContent='Cenário salvo neste navegador'+(editorSelected?' · '+(editorSelected.userData.editorName||editorSelected.userData.editorId):'');}
  catch(e){$('editorSelected').textContent='Falha ao salvar: armazenamento indisponível.';}
 }
@@ -995,7 +1011,7 @@ function editorSelect(o){
 }
 function editorEnter(){
  if(inGame||editorMode)return;
- editorMode=true;editorSelect(null);
+ editorMode=true;editorSelect(null);editorLoadRemoteCatalog();
  $('menu').classList.add('hidden');$('hud').classList.add('hidden');$('pause').classList.add('hidden');$('end').classList.add('hidden');
  $('editorPanel').classList.add('active');$('editorCrosshair').style.display='block';
  enemyG.visible=false;localG.visible=false;guns.forEach(g=>g.visible=false);
@@ -1071,6 +1087,77 @@ const editorCatalog=[
  {id:'lamp',name:'Poste de luz',cat:'street',collision:true},{id:'tree',name:'Árvore simples',cat:'street',collision:true},{id:'bicycle',name:'Bicicleta',cat:'street',collision:true},{id:'bench',name:'Banco de praça',cat:'street',collision:true},{id:'fence',name:'Cerca metálica',cat:'street',collision:true},{id:'dumpster',name:'Caçamba de lixo',cat:'street',collision:true},{id:'target',name:'Alvo de treino',cat:'training',collision:true},{id:'floodlight',name:'Holofote',cat:'light',collision:true}
 ];
 let editorGrid=null;
+let editorRemoteCatalog=null;
+let editorRemoteItems=[];
+let editorRemoteLoading=false;
+const editorRemoteCatalogUrl='./assets/models/catalog.json';
+function editorRemoteLabel(id){
+ return String(id||'').replace(/^k-/,'').replace(/-/g,' ').replace(/\\b[a-z]/g,c=>c.toUpperCase());
+}
+async function editorLoadRemoteCatalog(){
+ const status=$('editorRemoteStatus'),list=$('editorRemoteAssetList');
+ if(!status||!list)return;
+ if(editorRemoteCatalog){editorRenderRemoteCatalog();return;}
+ status.textContent='Carregando catálogo…';
+ try{
+  const response=await fetch(editorRemoteCatalogUrl,{cache:'no-cache'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  editorRemoteCatalog=await response.json();
+  editorRemoteItems=Object.entries(editorRemoteCatalog.assets||{}).flatMap(([category,items])=>(items||[]).map(item=>({...item,category})));
+  editorRenderRemoteCatalog();
+ }catch(err){
+  status.textContent='Não foi possível carregar o catálogo. Verifique se assets/models/catalog.json está publicado.';
+  console.warn('[DUELO] Catálogo 3D indisponível:',err);
+ }
+}
+function editorRenderRemoteCatalog(){
+ const list=$('editorRemoteAssetList'),status=$('editorRemoteStatus');
+ if(!list||!status||!editorRemoteCatalog)return;
+ const category=$('editorRemoteCategory')?.value||'all';
+ const query=($('editorRemoteSearch')?.value||'').trim().toLowerCase();
+ const items=editorRemoteItems.filter(item=>(category==='all'||item.category===category)&&(!query||(item.id+' '+item.pack+' '+item.category).toLowerCase().includes(query)));
+ list.replaceChildren();
+ for(const item of items){
+  const button=document.createElement('button');button.type='button';button.dataset.remoteModel=item.id;
+  const img=document.createElement('img');img.loading='lazy';img.alt='Prévia '+editorRemoteLabel(item.id);img.src=item.preview||'';img.onerror=()=>{img.style.display='none';};
+  const name=document.createElement('span');name.textContent=editorRemoteLabel(item.id);
+  const meta=document.createElement('small');meta.textContent=(item.category==='buildings'?'Construção':item.category==='vehicles'?'Veículo':item.category==='nature'?'Natureza':'Objeto')+' · '+(item.pack||'CC0');
+  button.append(img,name,meta);list.append(button);
+ }
+ status.textContent=items.length+' modelos disponíveis · licença indicada: CC0 · hospedados na biblioteca de origem';
+}
+async function editorAddRemoteModel(item){
+ if(!item||editorRemoteLoading)return;
+ editorRemoteLoading=true;
+ const status=$('editorRemoteStatus');status.textContent='Baixando '+editorRemoteLabel(item.id)+'…';
+ try{
+  const loader=new GLTFLoader(),gltf=await loader.loadAsync(item.model);
+  const o=gltf.scene||gltf.scenes[0];if(!o)throw new Error('O GLB não contém uma cena.');
+  o.name=editorRemoteLabel(item.id);o.userData.editorName=o.name;o.userData.editorId='remote-'+item.id+'-'+Date.now();o.userData.editorRemoteUrl=item.model;o.userData.editorRemoteId=item.id;o.userData.editorImported=true;
+  let bounds=new THREE.Box3().setFromObject(o),size=bounds.getSize(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z);
+  if(!Number.isFinite(max)||max<.0001)throw new Error('Modelo sem dimensões válidas.');
+  if(max>16)o.scale.setScalar(16/max);
+  o.updateMatrixWorld(true);bounds.setFromObject(o);const center=bounds.getCenter(new THREE.Vector3());
+  o.position.set(-center.x,-bounds.min.y,-center.z);o.updateMatrixWorld(true);editorPlaceAtCamera(o);
+  editorRegisterObject(o,true);
+  status.textContent='Adicionado: '+o.userData.editorName+' · colisão básica criada. Salve o cenário.';
+ }catch(err){
+  console.error('[DUELO] Falha ao carregar modelo remoto:',item.id,err);
+  status.textContent='Falha ao carregar '+editorRemoteLabel(item.id)+'. Tente novamente ou importe o GLB localmente.';
+ }finally{editorRemoteLoading=false;}
+}
+async function editorRestoreRemoteAssets(saved){
+ const entries=Object.entries(saved||{}).filter(([id,v])=>v&&v.remoteUrl&&!editorTargets.some(o=>o.userData.editorId===id));
+ for(const [id,v] of entries){
+  try{
+   const gltf=await new GLTFLoader().loadAsync(v.remoteUrl),o=gltf.scene||gltf.scenes[0];if(!o)continue;
+   o.userData.editorId=id;o.userData.editorName=v.name||editorRemoteLabel(v.remoteId||id);o.userData.editorRemoteUrl=v.remoteUrl;o.userData.editorRemoteId=v.remoteId||'';o.userData.editorImported=true;
+   scene.add(o);editorTargets.push(o);
+   if(v.collider!==false)editorRegisterSavedCollider(o);
+   o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;o.updateMatrixWorld(true);editorSyncCollider(o);
+  }catch(err){console.warn('[DUELO] Modelo salvo não pôde ser restaurado:',id,err);}
+ }
+}
 const editorMaterials={
  concrete:new THREE.MeshStandardMaterial({color:0x788386,roughness:.94}),
  dark:new THREE.MeshStandardMaterial({color:0x293338,roughness:.76,metalness:.35}),
@@ -1252,6 +1339,9 @@ $('edRotL').onclick=()=>editorRotate(-Math.PI/12);$('edRotR').onclick=()=>editor
 $('edScaleM').onclick=()=>editorScale(.9);$('edScaleP').onclick=()=>editorScale(1.1);
 $('editorAssetList').addEventListener('click',e=>{const b=e.target.closest('[data-asset]');if(b)editorAddAsset(b.dataset.asset);});
 $('editorCategory').addEventListener('change',editorFilterAssets);
+$('editorRemoteCategory').addEventListener('change',editorRenderRemoteCatalog);
+$('editorRemoteSearch').addEventListener('input',editorRenderRemoteCatalog);
+$('editorRemoteAssetList').addEventListener('click',e=>{const b=e.target.closest('[data-remote-model]');if(!b)return;const item=editorRemoteItems.find(v=>v.id===b.dataset.remoteModel);if(item)editorAddRemoteModel(item);});
 $('editorModelFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(file)editorImportModel(file);e.target.value='';});
 $('editorGridToggle').onclick=editorToggleGrid;
 
