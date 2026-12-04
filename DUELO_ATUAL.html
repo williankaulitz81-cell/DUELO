@@ -968,7 +968,7 @@ function editorSelect(o){
 }
 function editorEnter(){
  if(inGame||editorMode)return;
- editorInitTargets();editorMode=true;editorSelect(null);
+ editorMode=true;editorSelect(null);
  $('menu').classList.add('hidden');$('hud').classList.add('hidden');$('pause').classList.add('hidden');$('end').classList.add('hidden');
  $('editorPanel').classList.add('active');$('editorCrosshair').style.display='block';
  enemyG.visible=false;localG.visible=false;guns.forEach(g=>g.visible=false);
@@ -1105,6 +1105,9 @@ function editorToggleGrid(){
  if(editorGrid){scene.remove(editorGrid);editorGrid.geometry.dispose();editorGrid.material.dispose();editorGrid=null;$('editorGridToggle').textContent='MOSTRAR GRADE';}
  else{editorGrid=new THREE.GridHelper(120,120,0xff7a2b,0x506067);editorGrid.position.y=.025;editorGrid.name='Editor grid';scene.add(editorGrid);$('editorGridToggle').textContent='OCULTAR GRADE';}
 }
+
+// Carrega o layout salvo logo na inicialização, para que a partida normal use o cenário editado.
+editorInitTargets();
 
 renderer.domElement.addEventListener('wheel',e=>{if(!editorMode)return;e.preventDefault();editorSpeed=clamp(editorSpeed+(e.deltaY<0?2:-2),2,50);},{passive:false});
 addEventListener('keydown',e=>{
