@@ -175,6 +175,19 @@ select{background:rgba(16,20,23,.7);border:1px solid rgba(233,238,240,.28);color
 #touchPause{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;pointer-events:auto}
 @media (pointer:coarse){#touchControls{display:block}#hp{left:14px;bottom:168px}#ammo{right:14px;bottom:250px}#score{top:10px;gap:8px}#score b{font-size:26px}#feed{top:52px;right:8px}#net{top:12px;left:10px;font-size:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#editorPanel{position:fixed;z-index:30;top:14px;left:14px;width:min(330px,calc(100vw - 28px));padding:15px;background:rgba(8,13,17,.95);border:1px solid #ff874c;box-shadow:0 18px 55px #0009;color:#e9eef0;display:none;backdrop-filter:blur(12px)}
+#editorPanel.active{display:block}#editorPanel h2{font-size:17px;letter-spacing:.12em;color:#ff9a5c;margin-bottom:6px}
+#editorPanel p{font-size:12px;line-height:1.5;color:#aab8bd;margin-bottom:11px}
+#editorPanel .editorInfo{padding:9px;background:#ffffff0a;border:1px solid #ffffff18;margin-bottom:10px;font-size:12px;overflow-wrap:anywhere}
+#editorPanel .editorGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#editorPanel button{border:1px solid #ffffff2b;background:#ffffff0c;padding:9px 7px;color:#eef3f4;font-weight:700;font-size:11px}
+#editorPanel button:hover{border-color:#ff6a1f;background:#ff6a1f20}#editorPanel button.primary{background:#ff6a1f;color:#1b1009;border-color:#ff6a1f}
+#editorPanel .editorHint{font-size:11px;color:#87989e;margin-top:10px;line-height:1.6}
+#editorCrosshair{position:fixed;z-index:29;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;display:none}
+#editorCrosshair:before,#editorCrosshair:after{content:"";position:absolute;background:#ff8a43;box-shadow:0 0 8px #ff6a1f}
+#editorCrosshair:before{left:8px;top:0;width:2px;height:18px}#editorCrosshair:after{left:0;top:8px;width:18px;height:2px}
+@media(max-width:600px){#editorPanel{top:7px;left:7px;padding:10px}#editorPanel .editorHint{font-size:10px}}
 </style>
 
 <script type="importmap">
@@ -240,6 +253,7 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
           <div class="row"><input id="codeIn" maxlength="5" placeholder="CÓDIGO" autocomplete="off"><button class="btn" id="btnJoin">Entrar</button></div>
           <button class="btn" id="btnBot" disabled aria-disabled="true" title="Temporariamente desativado">Treino contra bot <small>temporariamente desativado</small></button>
           <button class="btn" id="btnZombies">Modo zumbis <small>sobreviva às ondas · offline</small></button>
+          <button class="btn" id="btnEditor">Modo administrador <small>editar e organizar o cenário</small></button>
           <label class="opts">Dificuldade do bot <select id="diff"><option value="0">Fácil</option><option value="1" selected>Normal</option><option value="2">Difícil</option></select></label>
           <label class="opts">Sensibilidade <input type="range" id="sens" min="1" max="10" value="5"></label>
         </div>
@@ -266,6 +280,19 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
   </div>
 </div>
 
+<div id="editorPanel">
+  <h2>EDITOR DE CENÁRIO</h2>
+  <p>Modo local de construção. As partidas ficam bloqueadas enquanto o editor estiver aberto.</p>
+  <div class="editorInfo" id="editorSelected">Nenhum objeto selecionado</div>
+  <div class="editorGrid">
+    <button id="editorSave" class="primary">SALVAR CENÁRIO</button>
+    <button id="editorExit">SAIR DO EDITOR</button>
+    <button id="editorDelete">OCULTAR OBJETO</button>
+    <button id="editorRestore">RESTAURAR MAPA</button>
+  </div>
+  <div class="editorHint">Clique em um objeto e arraste para reposicionar.<br>WASD / setas: mover · Q / E: girar<br>Page Up / Page Down: altura · Shift: movimento maior<br>Delete: ocultar · Ctrl + S: salvar · Esc: sair</div>
+</div>
+<div id="editorCrosshair"></div>
 <div id="pause" class="panel hidden"><div class="card"><div class="title">Clique para jogar</div><p class="sub" id="pauseSub">O mouse fica preso à janela. Esc libera.</p></div></div>
 
 <div id="end" class="panel hidden"><div class="card">
@@ -483,7 +510,7 @@ function addBox(cx, cz, w, h, d, mat, y0 = 0) {
   const geo = new THREE.BoxGeometry(w, h, d); scaleBoxUV(geo, w, h, d);
   const m = new THREE.Mesh(geo, mat);
   m.position.set(cx, y0 + h / 2, cz); m.castShadow = true; m.receiveShadow = true; scene.add(m);
-  BOXES.push({ x0: cx - w / 2, x1: cx + w / 2, y0, y1: y0 + h, z0: cz - d / 2, z1: cz + d / 2 });
+  BOXES.push({ x0: cx - w / 2, x1: cx + w / 2, y0, y1: y0 + h, z0: cz - d / 2, z1: cz + d / 2, mesh:m });
 }
 function buildWorld() {
   const fg = new THREE.PlaneGeometry(ARENA * 2 + 2, ARENA * 2 + 2);
@@ -797,6 +824,67 @@ function makeCar(color=0x34434a){
  BOXES.push({x0:-49.35,x1:-44.65,y0:0,y1:1.9,z0:-27.35,z1:-22.65});
 }
 buildExterior();
+
+/* ---------- editor local de cenário ---------- */
+let editorMode=false,editorTargets=[],editorSelected=null,editorHelper=null,editorDragging=false;
+const editorRay=new THREE.Raycaster(),editorMouse=new THREE.Vector2(),editorGround=new THREE.Plane(new THREE.Vector3(0,1,0),0),editorHit=new THREE.Vector3(),editorOffset=new THREE.Vector3();
+const editorStoreKey='duelo-admin-scene-v1';
+function editorRootFor(obj){let root=obj;while(root.parent&&root.parent!==scene)root=root.parent;return root.parent===scene?root:null;}
+function editorInitTargets(){
+ editorTargets=scene.children.filter(o=>o!==camera&&o!==localG&&o!==enemyG&&o!==gunRoot&&o.isObject3D&&o.visible!==false&&(o.isMesh||o.isGroup)&&!(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry')&&(o.isMesh||o.children.some(c=>c.isMesh)));
+ editorTargets.forEach((o,i)=>{if(!o.userData.editorId)o.userData.editorId='scene-object-'+i;});
+ try{const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'{}');for(const o of editorTargets){const v=saved[o.userData.editorId];if(!v)continue;o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;editorSyncCollider(o);}}catch(e){console.warn('[DUELO] Layout salvo não pôde ser carregado.',e);}
+}
+function editorSyncCollider(o){
+ for(const b of BOXES){if(b.mesh!==o)continue;
+  const p=o.geometry&&o.geometry.parameters;if(!p)continue;
+  const w=p.width*o.scale.x,d=p.depth*o.scale.z,h=p.height*o.scale.y,c=Math.cos(o.rotation.y),sn=Math.sin(o.rotation.y);
+  const ex=Math.abs(c)*w/2+Math.abs(sn)*d/2,ez=Math.abs(sn)*w/2+Math.abs(c)*d/2;
+  b.x0=o.position.x-ex;b.x1=o.position.x+ex;b.z0=o.position.z-ez;b.z1=o.position.z+ez;b.y0=o.position.y-h/2;b.y1=o.position.y+h/2;
+ }
+}
+function editorSave(){
+ const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible};
+ try{localStorage.setItem(editorStoreKey,JSON.stringify(data));$('editorSelected').textContent='Cenário salvo neste navegador'+(editorSelected?' · '+editorSelected.userData.editorId:'');}catch(e){$('editorSelected').textContent='Falha ao salvar neste navegador.';}
+}
+function editorSelect(o){
+ editorSelected=o;if(editorHelper){scene.remove(editorHelper);editorHelper.geometry.dispose();editorHelper=null;}
+ if(o){editorHelper=new THREE.BoxHelper(o,0xff7a2b);scene.add(editorHelper);$('editorSelected').textContent='Selecionado: '+o.userData.editorId;}else $('editorSelected').textContent='Nenhum objeto selecionado';
+}
+function editorEnter(){
+ if(inGame||editorMode)return;editorInitTargets();editorMode=true;editorSelect(null);
+ $('menu').classList.add('hidden');$('hud').classList.add('hidden');$('pause').classList.add('hidden');$('end').classList.add('hidden');
+ $('editorPanel').classList.add('active');$('editorCrosshair').style.display='block';
+ enemyG.visible=false;localG.visible=false;guns.forEach(g=>g.visible=false);camera.position.set(0,92,105);camera.lookAt(0,0,0);camera.fov=58;camera.updateProjectionMatrix();
+}
+function editorExit(){if(!editorMode)return;editorSave();editorMode=false;editorDragging=false;editorSelect(null);$('editorPanel').classList.remove('active');$('editorCrosshair').style.display='none';$('menu').classList.remove('hidden');}
+function editorPointerDown(e){
+ if(!editorMode||e.button!==0)return;
+ const r=renderer.domElement.getBoundingClientRect();editorMouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);editorRay.setFromCamera(editorMouse,camera);
+ const hits=editorRay.intersectObjects(editorTargets.filter(o=>o.visible),true);let root=null;
+ for(const h of hits){if(h.object.geometry&&h.object.geometry.type==='PlaneGeometry')continue;root=editorRootFor(h.object);if(root&&editorTargets.includes(root))break;root=null;}
+ if(!root){editorSelect(null);return;}editorSelect(root);
+ if(editorRay.ray.intersectPlane(editorGround,editorHit)){editorOffset.copy(root.position).sub(editorHit);editorDragging=true;}e.preventDefault();
+}
+function editorPointerMove(e){
+ if(!editorMode||!editorDragging||!editorSelected)return;const r=renderer.domElement.getBoundingClientRect();editorMouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);editorRay.setFromCamera(editorMouse,camera);
+ if(editorRay.ray.intersectPlane(editorGround,editorHit)){editorSelected.position.x=editorHit.x+editorOffset.x;editorSelected.position.z=editorHit.z+editorOffset.z;editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();}
+}
+renderer.domElement.addEventListener('pointerdown',editorPointerDown);renderer.domElement.addEventListener('pointermove',editorPointerMove);addEventListener('pointerup',()=>{editorDragging=false;});
+renderer.domElement.addEventListener('wheel',e=>{if(!editorMode)return;e.preventDefault();camera.position.y=clamp(camera.position.y+Math.sign(e.deltaY)*4,28,150);camera.lookAt(0,0,0);},{passive:false});
+addEventListener('keydown',e=>{
+ if(!editorMode)return;if(e.code==='Escape'){e.preventDefault();editorExit();return;}if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();editorSave();return;}if(!editorSelected)return;
+ const step=e.shiftKey?1:.25;
+ if(e.code==='ArrowLeft'||e.code==='KeyA')editorSelected.position.x-=step;else if(e.code==='ArrowRight'||e.code==='KeyD')editorSelected.position.x+=step;
+ else if(e.code==='ArrowUp'||e.code==='KeyW')editorSelected.position.z-=step;else if(e.code==='ArrowDown'||e.code==='KeyS')editorSelected.position.z+=step;
+ else if(e.code==='KeyQ')editorSelected.rotation.y+=Math.PI/36;else if(e.code==='KeyE')editorSelected.rotation.y-=Math.PI/36;
+ else if(e.code==='PageUp')editorSelected.position.y+=step;else if(e.code==='PageDown')editorSelected.position.y-=step;
+ else if(e.code==='Delete'){editorSelected.visible=false;editorSelect(null);}else return;
+ e.preventDefault();editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();
+});
+$('btnEditor').onclick=editorEnter;$('editorSave').onclick=editorSave;$('editorExit').onclick=editorExit;
+$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;editorSelect(null);}};
+$('editorRestore').onclick=()=>{if(confirm('Apagar as alterações salvas e recarregar o cenário original?')){try{localStorage.removeItem(editorStoreKey);}catch(e){}location.reload();}};
 function updateGate(dt){WORLD.gateY+=(WORLD.gateTarget-WORLD.gateY)*Math.min(1,dt*2.6);WORLD.gateMesh.position.y=WORLD.gateY;WORLD.gateCollider.y0=WORLD.gateY;WORLD.gateCollider.y1=WORLD.gateY+6.35;if(Math.abs(WORLD.gateTarget-WORLD.gateY)<.035&&WORLD.gateTarget===0)WORLD.gateY=0;}
 function updateWorldPrompt(){
  if(!inGame){worldPrompt.style.display='none';return;}
@@ -2126,7 +2214,9 @@ function frame(now) {
   requestAnimationFrame(frame);
   try {
     const dt = Math.min(.033, (now - last) / 1000); last = now; watchFps(dt); flickerLamps(now); updateGate(dt); updateWorldPrompt();
-    if (!inGame) {
+    if(editorMode){
+      if(editorHelper&&editorSelected)editorHelper.update();
+    } else if (!inGame) {
       // Capa: passeio lento pela arena com o combatente em primeiro plano.
       const a = now * .000035;
       camera.position.set(Math.cos(a + .72) * 27, 8.4 + Math.sin(now * .00042) * .38, Math.sin(a + .72) * 27);
