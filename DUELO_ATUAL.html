@@ -1106,8 +1106,6 @@ function editorToggleGrid(){
  else{editorGrid=new THREE.GridHelper(120,120,0xff7a2b,0x506067);editorGrid.position.y=.025;editorGrid.name='Editor grid';scene.add(editorGrid);$('editorGridToggle').textContent='OCULTAR GRADE';}
 }
 
-// Carrega o layout salvo logo na inicialização, para que a partida normal use o cenário editado.
-editorInitTargets();
 
 renderer.domElement.addEventListener('wheel',e=>{if(!editorMode)return;e.preventDefault();editorSpeed=clamp(editorSpeed+(e.deltaY<0?2:-2),2,50);},{passive:false});
 addEventListener('keydown',e=>{
@@ -1894,6 +1892,9 @@ const localRig=buildCombatant(false,false),localG=localRig.root;
 E.flash = new THREE.Mesh(new THREE.SphereGeometry(.12,8,6), new THREE.MeshBasicMaterial({color:0xffa34a,transparent:true,opacity:.95}));
 E.flash.visible = false; E.flash.scale.set(1.8,.65,.65); scene.add(E.flash);
 scene.add(enemyG,localG);enemyG.visible=false;localG.visible=false;
+
+// Carrega o cenário editado somente depois que câmera, armas e personagens foram inicializados.
+editorInitTargets();
 
 /* ---------- efeitos: tracers, faíscas, marcas de tiro (pools fixos) ---------- */
 const tracerGeo = new THREE.CylinderGeometry(.018, .018, 1, 5);
