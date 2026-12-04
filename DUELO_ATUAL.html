@@ -832,7 +832,7 @@ const editorRay=new THREE.Raycaster(),editorMouse=new THREE.Vector2(),editorGrou
 const editorStoreKey='duelo-admin-scene-v1';
 function editorRootFor(obj){let root=obj;while(root.parent&&root.parent!==scene)root=root.parent;return root.parent===scene?root:null;}
 function editorInitTargets(){
- editorTargets=scene.children.filter(o=>o!==camera&&o!==localG&&o!==enemyG&&o!==gunRoot&&o.isObject3D&&o.visible!==false&&(o.isMesh||o.isGroup)&&!(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry')&&(o.isMesh||o.children.some(c=>c.isMesh)));
+ editorTargets=scene.children.filter(o=>o!==camera&&o!==localG&&o!==enemyG&&o!==gunRoot&&o.isObject3D&&(o.isMesh||o.isGroup)&&!(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry')&&(o.isMesh||o.children.some(c=>c.isMesh)));
  editorTargets.forEach((o,i)=>{if(!o.userData.editorId)o.userData.editorId='scene-object-'+i;});
  try{
   const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'{}');
