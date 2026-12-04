@@ -176,19 +176,27 @@ select{background:rgba(16,20,23,.7);border:1px solid rgba(233,238,240,.28);color
 @media (pointer:coarse){#touchControls{display:block}#hp{left:14px;bottom:168px}#ammo{right:14px;bottom:250px}#score{top:10px;gap:8px}#score b{font-size:26px}#feed{top:52px;right:8px}#net{top:12px;left:10px;font-size:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-#editorPanel{position:fixed;z-index:30;top:12px;left:12px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:14px;background:rgba(7,12,16,.96);border:1px solid #ff874c;box-shadow:0 18px 55px #0009;color:#e9eef0;display:none;backdrop-filter:blur(12px)}
-#editorPanel.active{display:block}#editorPanel h2{font-size:17px;letter-spacing:.12em;color:#ff9a5c;margin-bottom:6px}
+#editorPanel{position:fixed;z-index:30;top:12px;left:12px;width:min(390px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:15px;background:rgba(9,14,18,.97);border:1px solid rgba(255,135,76,.7);border-radius:9px;box-shadow:0 18px 55px #000b;color:#e9eef0;display:none;backdrop-filter:blur(14px)}
+#editorPanel.active{display:block}#editorPanel h2{font-size:17px;letter-spacing:.1em;color:#ff9a5c;margin-bottom:5px}
 #editorPanel p{font-size:12px;line-height:1.45;color:#aab8bd;margin-bottom:10px}
-#editorPanel .editorInfo{padding:9px;background:#ffffff0a;border:1px solid #ffffff18;margin-bottom:9px;font-size:12px;overflow-wrap:anywhere}
+#editorPanel .editorInfo{padding:9px;background:#ffffff0a;border:1px solid #ffffff18;margin-bottom:9px;font-size:12px;overflow-wrap:anywhere;border-radius:5px}
 #editorPanel .editorGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
-#editorPanel button{border:1px solid #ffffff2b;background:#ffffff0c;padding:8px 6px;color:#eef3f4;font-weight:700;font-size:10px}
+#editorPanel button{border:1px solid #ffffff2b;background:#ffffff0c;padding:9px 8px;color:#eef3f4;font-weight:700;font-size:11px;border-radius:5px}
 #editorPanel button:hover{border-color:#ff6a1f;background:#ff6a1f20}#editorPanel button.primary{background:#ff6a1f;color:#1b1009;border-color:#ff6a1f}
 #editorPanel .editorHint{font-size:10px;color:#9aabb0;margin-top:8px;line-height:1.55}
-#editorPanel .editorSection{font-size:10px;letter-spacing:.15em;color:#ffad7c;font-weight:800;margin:10px 0 5px}
+#editorPanel .editorSection{font-size:10px;letter-spacing:.13em;color:#ffad7c;font-weight:800;margin:12px 0 5px}
+#editorPanel select,#editorPanel input[type=file]{width:100%;margin:5px 0;padding:8px;background:#121c21;border:1px solid #ffffff2b;color:#eef3f4;border-radius:5px;font-size:11px}
+#editorAssetList{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:190px;overflow:auto;padding:2px}
+#editorAssetList button{text-align:left;min-height:42px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+#editorAssetList button small{font-size:9px;color:#9aabb0;font-weight:400}
+#editorPanel .editorLinks{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
+#editorPanel .editorLinks a{font-size:10px;color:#ffb27a;text-decoration:none}
+#editorPanel .editorLinks a:hover{text-decoration:underline}
+#editorPanel .editorCheck{display:flex;align-items:center;gap:7px;color:#b7c4c8;font-size:11px;margin:5px 0}
 #editorCrosshair{position:fixed;z-index:29;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;display:none}
 #editorCrosshair:before,#editorCrosshair:after{content:"";position:absolute;background:#ff8a43;box-shadow:0 0 8px #ff6a1f}
 #editorCrosshair:before{left:8px;top:0;width:2px;height:18px}#editorCrosshair:after{left:0;top:8px;width:18px;height:2px}
-@media(max-width:600px){#editorPanel{top:6px;left:6px;width:min(300px,calc(100vw - 12px));padding:9px}#editorPanel .editorHint{font-size:9px}}
+@media(max-width:600px){#editorPanel{top:6px;left:6px;width:min(330px,calc(100vw - 12px));padding:10px}#editorPanel .editorHint{font-size:9px}}
 </style>
 
 <script type="importmap">
@@ -282,25 +290,57 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
 </div>
 
 <div id="editorPanel">
-  <h2>ADMINISTRADOR · EDITOR 3D</h2>
-  <p>Câmera livre: clique no cenário para capturar o mouse. Esc libera o cursor.</p>
+  <h2>CONSTRUTOR DE CENÁRIOS</h2>
+  <p>Escolha um item e ele aparecerá à sua frente. Depois selecione, mova, gire e duplique.</p>
   <div class="editorInfo" id="editorSelected">Nenhum objeto selecionado</div>
-  <div class="editorSection">TRANSFORMAR OBJETO INTEIRO</div>
+  <div class="editorSection">BIBLIOTECA DO DUELO</div>
+  <select id="editorCategory" aria-label="Categoria de objetos">
+    <option value="all">Todos os objetos</option><option value="build">Construção</option><option value="cover">Coberturas</option><option value="industrial">Industrial</option><option value="street">Exterior</option><option value="training">Treinamento</option><option value="light">Iluminação</option>
+  </select>
+  <div id="editorAssetList">
+    <button data-asset="wall">Parede modular<small>Construção · colisão</small></button>
+    <button data-asset="floor">Piso modular<small>Construção · sem colisão</small></button>
+    <button data-asset="door">Portal de parede<small>Construção · colisão</small></button>
+    <button data-asset="stairs">Escada<small>Construção · colisão</small></button>
+    <button data-asset="crate">Caixa tática<small>Cobertura · colisão</small></button>
+    <button data-asset="barrel">Barril metálico<small>Cobertura · colisão</small></button>
+    <button data-asset="sandbags">Sacos de areia<small>Cobertura · colisão</small></button>
+    <button data-asset="barrier">Barreira de concreto<small>Cobertura · colisão</small></button>
+    <button data-asset="container">Container<small>Industrial · colisão</small></button>
+    <button data-asset="pipe">Tubulação<small>Industrial · colisão</small></button>
+    <button data-asset="pallet">Pallet<small>Industrial · colisão</small></button>
+    <button data-asset="lamp">Poste de luz<small>Exterior · colisão</small></button>
+    <button data-asset="tree">Árvore simples<small>Exterior · colisão</small></button>
+    <button data-asset="target">Alvo de treino<small>Treinamento · colisão</small></button>
+    <button data-asset="floodlight">Holofote<small>Iluminação · colisão</small></button>
+  </div>
+  <div class="editorSection">IMPORTAR MODELO GRATUITO</div>
+  <p>Baixe um modelo em GLB/GLTF de uma biblioteca gratuita e importe o arquivo aqui.</p>
+  <input id="editorModelFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json">
+  <label class="editorCheck"><input id="editorImportedCollision" type="checkbox" checked> Criar colisão no modelo importado</label>
+  <div class="editorLinks">
+    <a href="https://kenney.nl/assets" target="_blank" rel="noopener">Kenney · assets</a>
+    <a href="https://polyhaven.com/models" target="_blank" rel="noopener">Poly Haven · 3D</a>
+    <a href="https://ambientcg.com/" target="_blank" rel="noopener">ambientCG · materiais</a>
+    <a href="https://freesound.org/" target="_blank" rel="noopener">Freesound · áudio</a>
+  </div>
+  <div class="editorSection">OBJETO SELECIONADO</div>
   <div class="editorGrid">
     <button id="edXm">X −</button><button id="edXp">X +</button>
     <button id="edYm">Y −</button><button id="edYp">Y +</button>
     <button id="edZm">Z −</button><button id="edZp">Z +</button>
     <button id="edRotL">GIRAR − 15°</button><button id="edRotR">GIRAR + 15°</button>
     <button id="edScaleM">DIMINUIR</button><button id="edScaleP">AUMENTAR</button>
-    <button id="editorDuplicate">DUPLICAR GRUPO</button><button id="editorDelete">OCULTAR GRUPO</button>
+    <button id="editorDuplicate">DUPLICAR</button><button id="editorDelete">OCULTAR</button>
   </div>
-  <div class="editorSection">CENÁRIO</div>
+  <div class="editorSection">MAPA</div>
   <div class="editorGrid">
-    <button id="editorSave" class="primary">SALVAR</button>
-    <button id="editorExit">SAIR</button>
-    <button id="editorRestore">RESTAURAR MAPA</button>
+    <button id="editorSave" class="primary">SALVAR CENÁRIO</button>
+    <button id="editorExit">SAIR DO EDITOR</button>
+    <button id="editorRestore">RESTAURAR ORIGINAL</button>
+    <button id="editorGridToggle">MOSTRAR GRADE</button>
   </div>
-  <div class="editorHint"><b>Câmera:</b> WASD mover · Mouse olhar · Espaço subir · Ctrl descer · Shift acelerar · roda do mouse velocidade.<br><b>Objeto:</b> clique para selecionar o conjunto inteiro · setas mover X/Z · Page Up/Down mover Y · Q/E girar · Delete ocultar · Ctrl+S salvar · Esc liberar mouse.</div>
+  <div class="editorHint"><b>Câmera:</b> WASD · mouse · Espaço/Ctrl para subir/descer · Shift acelera.<br><b>Objeto:</b> clique para selecionar · setas mover · Page Up/Down altura · Q/E girar · Delete ocultar · Ctrl+S salvar.<br><b>Importante:</b> modelos importados são carregados nesta sessão; salve também o arquivo original para reutilizá-lo após recarregar o jogo.</div>
 </div>
 <div id="editorCrosshair"></div>
 <div id="pause" class="panel hidden"><div class="card"><div class="title">Clique para jogar</div><p class="sub" id="pauseSub">O mouse fica preso à janela. Esc libera.</p></div></div>
@@ -316,6 +356,7 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
 
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 window.__duelReady = true;
 
 /* =====================================================================
@@ -876,6 +917,11 @@ function editorInitTargets(){
  editorTargets.forEach((o,i)=>{if(!o.userData.editorId)o.userData.editorId='scene-object-'+i;if(!o.userData.editorName)o.userData.editorName=o.name||('Objeto '+(i+1));});
  try{
   const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'{}');
+  for(const [id,v] of Object.entries(saved)){
+   if(!v.asset||editorTargets.some(o=>o.userData.editorId===id))continue;
+   const asset=editorBuildAsset(v.asset);asset.userData.editorId=id;asset.userData.editorAsset=v.asset;scene.add(asset);editorTargets.push(asset);
+   if(v.collider!==false)editorRegisterSavedCollider(asset);
+  }
   const apply=(o,v)=>{o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;editorSyncCollider(o);};
   for(const o of editorTargets){const v=saved[o.userData.editorId];if(v)apply(o,v);}
   for(const [id,v] of Object.entries(saved)){if(!v.cloneOf||editorTargets.some(o=>o.userData.editorId===id))continue;const source=editorTargets.find(o=>o.userData.editorId===v.cloneOf);if(!source)continue;const clone=source.clone(true);clone.userData.editorId=id;clone.userData.editorSource=v.cloneOf;clone.userData.editorName=(source.userData.editorName||source.name||'Grupo')+' · cópia';scene.add(clone);editorTargets.push(clone);editorCloneCollider(source,clone);apply(clone,v);}
@@ -910,7 +956,7 @@ function editorDuplicate(){
  const clone=editorSelected.clone(true);clone.userData.editorId=id;clone.userData.editorSource=source;clone.userData.editorName=(editorSelected.userData.editorName||editorSelected.name||'Objeto')+' · cópia';clone.position.x+=3;scene.add(clone);editorTargets.push(clone);editorCloneCollider(editorSelected,clone);editorSelect(clone);
 }
 function editorSave(){
- const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible,cloneOf:o.userData.editorSource||null};
+ const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible,cloneOf:o.userData.editorSource||null,asset:o.userData.editorAsset||null,collider:!!o.userData.editorCollider};
  try{localStorage.setItem(editorStoreKey,JSON.stringify(data));$('editorSelected').textContent='Cenário salvo neste navegador'+(editorSelected?' · '+(editorSelected.userData.editorName||editorSelected.userData.editorId):'');}
  catch(e){$('editorSelected').textContent='Falha ao salvar: armazenamento indisponível.';}
 }
@@ -966,6 +1012,100 @@ function editorNudge(axis,amount){
 }
 function editorRotate(amount){if(!editorSelected)return;editorSelected.rotation.y+=amount;editorSelected.updateMatrixWorld(true);editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();}
 function editorScale(factor){if(!editorSelected)return;editorSelected.scale.multiplyScalar(factor);editorSelected.updateMatrixWorld(true);editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();}
+const editorCatalog=[
+ {id:'wall',name:'Parede modular',cat:'build',collision:true},{id:'floor',name:'Piso modular',cat:'build',collision:false},{id:'door',name:'Portal de parede',cat:'build',collision:true},{id:'stairs',name:'Escada',cat:'build',collision:true},
+ {id:'crate',name:'Caixa tática',cat:'cover',collision:true},{id:'barrel',name:'Barril metálico',cat:'cover',collision:true},{id:'sandbags',name:'Sacos de areia',cat:'cover',collision:true},{id:'barrier',name:'Barreira de concreto',cat:'cover',collision:true},
+ {id:'container',name:'Container',cat:'industrial',collision:true},{id:'pipe',name:'Tubulação',cat:'industrial',collision:true},{id:'pallet',name:'Pallet',cat:'industrial',collision:true},
+ {id:'lamp',name:'Poste de luz',cat:'street',collision:true},{id:'tree',name:'Árvore simples',cat:'street',collision:true},{id:'target',name:'Alvo de treino',cat:'training',collision:true},{id:'floodlight',name:'Holofote',cat:'light',collision:true}
+];
+let editorGrid=null;
+const editorMaterials={
+ concrete:new THREE.MeshStandardMaterial({color:0x788386,roughness:.94}),
+ dark:new THREE.MeshStandardMaterial({color:0x293338,roughness:.76,metalness:.35}),
+ metal:new THREE.MeshStandardMaterial({color:0x65777b,roughness:.48,metalness:.78}),
+ wood:new THREE.MeshStandardMaterial({color:0x76543a,roughness:.9}),
+ sand:new THREE.MeshStandardMaterial({color:0x9a8764,roughness:1}),
+ green:new THREE.MeshStandardMaterial({color:0x3d5544,roughness:1}),
+ amber:new THREE.MeshStandardMaterial({color:0xffa23a,emissive:0x6b2c08,roughness:.35}),
+ black:new THREE.MeshStandardMaterial({color:0x171c1e,roughness:.72,metalness:.45})
+};
+function editorMesh(parent,geo,mat,x,y,z,rx=0,ry=0,rz=0){
+ const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+function editorBuildAsset(id){
+ const g=new THREE.Group(),M=editorMaterials;
+ const box=(w,h,d,x,y,z,mat=M.concrete)=>editorMesh(g,new THREE.BoxGeometry(w,h,d),mat,x,y,z);
+ const cyl=(rt,rb,h,x,y,z,mat=M.metal,seg=16)=>editorMesh(g,new THREE.CylinderGeometry(rt,rb,h,seg),mat,x,y,z);
+ if(id==='wall'){box(6,3,.28,0,1.5,0);box(6.12,.12,.34,0,2.94,0,M.dark);}
+ else if(id==='floor'){box(6,.18,6,0,.09,0,M.concrete);for(let x=-2;x<=2;x+=2)box(.035,.012,6,x,.19,0,M.dark);}
+ else if(id==='door'){box(6,3,.28,0,1.5,0);box(1.45,2.35,.36,0,1.18,.02,M.dark);box(1.12,2.05,.4,0,1.18,.03,M.black);}
+ else if(id==='stairs'){for(let i=0;i<7;i++)box(2,.28+i*.28,.42,0,.14+i*.28,-1.25+i*.42,M.concrete);}
+ else if(id==='crate'){box(1.8,1.5,1.5,0,.75,0,M.wood);for(let y=.2;y<1.5;y+=.42)box(1.84,.055,1.55,0,y,0,M.dark);box(1.86,.08,1.58,0,1.48,0,M.wood);}
+ else if(id==='barrel'){cyl(.48,.48,1.25,0,.625,0,M.dark,20);for(const y of [.22,.95])cyl(.5,.5,.07,0,y,0,M.metal,20);cyl(.06,.06,.018,.18,1.26,.12,M.black,10);}
+ else if(id==='sandbags'){for(let row=0;row<3;row++)for(let i=0;i<3-row;i++)editorMesh(g,new THREE.SphereGeometry(1,12,9),M.sand,(i-(2-row)/2)*.82,.28+row*.47,((row%2)*.16),0,0,0).scale.set(.48,.28,.3);}
+ else if(id==='barrier'){box(3.2,.8,.72,0,.4,0);box(2.55,.5,.72,0,1.05,0,M.concrete);box(3.3,.12,.78,0,1.36,0,M.dark);}
+ else if(id==='container'){box(6,2.6,2.45,0,1.3,0,M.dark);for(let x=-2.7;x<=2.7;x+=.48)box(.055,2.45,2.5,x,1.3,0,M.metal);box(6.1,.12,2.55,0,2.62,0,M.black);}
+ else if(id==='pipe'){cyl(.22,.22,5,0,1.2,0,M.metal,18).rotation.z=Math.PI/2;for(const x of [-1.8,1.8])cyl(.32,.32,.16,x,1.2,0,M.dark,18).rotation.z=Math.PI/2;}
+ else if(id==='pallet'){box(2,.16,1.5,0,.12,0,M.wood);for(let x=-.7;x<=.7;x+=.7)box(.18,.28,1.45,x,.34,0,M.dark);for(let x=-.8;x<=.8;x+=.8)box(.12,.08,1.55,x,.52,0,M.wood);}
+ else if(id==='lamp'){cyl(.09,.14,5,0,2.5,0,M.dark);box(1.25,.12,.38,.48,4.92,0,M.dark);box(.65,.1,.28,.88,4.82,0,M.amber);}
+ else if(id==='tree'){cyl(.2,.32,2,0,1,0,M.wood,12);const crown=editorMesh(g,new THREE.IcosahedronGeometry(1.25,1),M.green,0,2.8,0);crown.scale.set(1,1.15,1);}
+ else if(id==='target'){cyl(.06,.06,1.8,0,.9,0,M.dark);box(.9,1.15,.12,0,2,0,M.concrete);cyl(.27,.27,.04,0,2,.09,M.amber,24).rotation.x=Math.PI/2;box(.12,.12,.08,0,2,.13,M.black);}
+ else if(id==='floodlight'){box(.75,.22,.35,0,3.6,0,M.dark);for(let i=-1;i<=1;i++)box(.18,.13,.08,i*.22,3.6,.2,M.amber);cyl(.07,.1,3.4,0,1.7,0,M.dark);}
+ g.name=editorCatalog.find(a=>a.id===id)?.name||id;g.userData.editorName=g.name;g.userData.editorId='placed-'+id+'-'+Date.now()+'-'+Math.floor(Math.random()*9999);g.userData.editorAsset=id;return g;
+}
+function editorPlaceAtCamera(o){
+ const d=new THREE.Vector3(-Math.sin(editorYaw),0,-Math.cos(editorYaw));
+ o.position.set(camera.position.x+d.x*8,0,camera.position.z+d.z*8);
+ o.position.x=clamp(o.position.x,-100,100);o.position.z=clamp(o.position.z,-55,55);
+}
+function editorRegisterObject(o,withCollider=true){
+ o.updateMatrixWorld(true);
+ if(withCollider){
+  const bounds=new THREE.Box3().setFromObject(o);
+  const inv=o.matrixWorld.clone().invert();
+  const pts=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])pts.push(new THREE.Vector3(x,y,z).applyMatrix4(inv));
+  const b={x0:bounds.min.x,x1:bounds.max.x,y0:bounds.min.y,y1:bounds.max.y,z0:bounds.min.z,z1:bounds.max.z,editorOwner:o,editorLocalCorners:pts,editorGenerated:true};
+  BOXES.push(b);o.userData.editorCollider=b;
+ }
+ scene.add(o);editorTargets.push(o);editorSelect(o);
+}
+function editorRegisterSavedCollider(o){
+ o.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(o),inv=o.matrixWorld.clone().invert(),pts=[];
+ for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])pts.push(new THREE.Vector3(x,y,z).applyMatrix4(inv));
+ const b={x0:bounds.min.x,x1:bounds.max.x,y0:bounds.min.y,y1:bounds.max.y,z0:bounds.min.z,z1:bounds.max.z,editorOwner:o,editorLocalCorners:pts,editorGenerated:true};
+ BOXES.push(b);o.userData.editorCollider=b;
+}
+function editorAddAsset(id){
+ const o=editorBuildAsset(id);editorPlaceAtCamera(o);editorRegisterObject(o,true);
+ $('editorSelected').textContent='Adicionado: '+o.userData.editorName+' · selecione e ajuste';
+}
+function editorFilterAssets(){
+ const cat=$('editorCategory').value;
+ document.querySelectorAll('#editorAssetList [data-asset]').forEach(btn=>{
+  const item=editorCatalog.find(a=>a.id===btn.dataset.asset);btn.style.display=cat==='all'||item?.cat===cat?'flex':'none';
+ });
+}
+async function editorImportModel(file){
+ if(!file)return;
+ const status=$('editorSelected');status.textContent='Carregando modelo: '+file.name+'…';
+ try{
+  const data=await file.arrayBuffer(),loader=new GLTFLoader();
+  loader.parse(data,'',gltf=>{
+   const o=gltf.scene||gltf.scenes[0];if(!o){status.textContent='O arquivo não contém uma cena 3D.';return;}
+   o.name=file.name.replace(/\.(glb|gltf)$/i,'');o.userData.editorName=o.name;o.userData.editorId='import-'+Date.now();o.userData.editorImported=true;
+   const bounds=new THREE.Box3().setFromObject(o),size=bounds.getSize(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z);
+   if(max>14)o.scale.setScalar(14/max);
+   o.updateMatrixWorld(true);editorPlaceAtCamera(o);
+   editorRegisterObject(o,$('editorImportedCollision').checked);
+   status.textContent='Modelo importado: '+file.name+' · mantenha o GLB original guardado para reutilizar.';
+  },err=>{console.error(err);status.textContent='Não foi possível ler esse GLB/GLTF. Tente exportar novamente em GLB.';});
+ }catch(err){console.error(err);status.textContent='Falha ao importar: '+(err.message||err);}
+}
+function editorToggleGrid(){
+ if(editorGrid){scene.remove(editorGrid);editorGrid.geometry.dispose();editorGrid.material.dispose();editorGrid=null;$('editorGridToggle').textContent='MOSTRAR GRADE';}
+ else{editorGrid=new THREE.GridHelper(120,120,0xff7a2b,0x506067);editorGrid.position.y=.025;editorGrid.name='Editor grid';scene.add(editorGrid);$('editorGridToggle').textContent='OCULTAR GRADE';}
+}
+
 renderer.domElement.addEventListener('wheel',e=>{if(!editorMode)return;e.preventDefault();editorSpeed=clamp(editorSpeed+(e.deltaY<0?2:-2),2,50);},{passive:false});
 addEventListener('keydown',e=>{
  if(!editorMode)return;
@@ -978,18 +1118,23 @@ addEventListener('keydown',e=>{
  else if(e.code==='ArrowUp')editorNudge('z',-step);else if(e.code==='ArrowDown')editorNudge('z',step);
  else if(e.code==='KeyQ')editorRotate(Math.PI/36);else if(e.code==='KeyE')editorRotate(-Math.PI/36);
  else if(e.code==='PageUp')editorNudge('y',step);else if(e.code==='PageDown')editorNudge('y',-step);
- else if(e.code==='Delete'){editorSelected.visible=false;editorSelect(null);}
+ else if(e.code==='Delete'){editorSelected.visible=false;for(let i=BOXES.length-1;i>=0;i--)if(BOXES[i].editorOwner===editorSelected)BOXES.splice(i,1);editorSelected.userData.editorCollider=null;editorSelect(null);}
 });
 addEventListener('keyup',e=>{editorKeys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in editorKeys)editorKeys[k]=false;});
 $('btnEditor').onclick=editorEnter;$('editorSave').onclick=editorSave;$('editorExit').onclick=editorExit;
-$('editorDuplicate').onclick=editorDuplicate;$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;editorSelect(null);}};
+$('editorDuplicate').onclick=editorDuplicate;$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;for(let i=BOXES.length-1;i>=0;i--)if(BOXES[i].editorOwner===editorSelected)BOXES.splice(i,1);editorSelected.userData.editorCollider=null;editorSelect(null);}};
 $('editorRestore').onclick=()=>{if(confirm('Apagar as alterações salvas e recarregar o cenário original?')){try{localStorage.removeItem(editorStoreKey);localStorage.removeItem('duelo-admin-scene-v1');}catch(e){}location.reload();}};
 $('edXm').onclick=()=>editorNudge('x',-1);$('edXp').onclick=()=>editorNudge('x',1);
 $('edYm').onclick=()=>editorNudge('y',-1);$('edYp').onclick=()=>editorNudge('y',1);
 $('edZm').onclick=()=>editorNudge('z',-1);$('edZp').onclick=()=>editorNudge('z',1);
 $('edRotL').onclick=()=>editorRotate(-Math.PI/12);$('edRotR').onclick=()=>editorRotate(Math.PI/12);
 $('edScaleM').onclick=()=>editorScale(.9);$('edScaleP').onclick=()=>editorScale(1.1);
+$('editorAssetList').addEventListener('click',e=>{const b=e.target.closest('[data-asset]');if(b)editorAddAsset(b.dataset.asset);});
+$('editorCategory').addEventListener('change',editorFilterAssets);
+$('editorModelFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(file)editorImportModel(file);e.target.value='';});
+$('editorGridToggle').onclick=editorToggleGrid;
+
 function updateGate(dt){WORLD.gateY+=(WORLD.gateTarget-WORLD.gateY)*Math.min(1,dt*2.6);WORLD.gateMesh.position.y=WORLD.gateY;WORLD.gateCollider.y0=WORLD.gateY;WORLD.gateCollider.y1=WORLD.gateY+6.35;if(Math.abs(WORLD.gateTarget-WORLD.gateY)<.035&&WORLD.gateTarget===0)WORLD.gateY=0;}
 function updateWorldPrompt(){
  if(!inGame){worldPrompt.style.display='none';return;}
