@@ -45,10 +45,10 @@ button{cursor:pointer}
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none}
 #crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
 #crosshair i{position:absolute;background:rgba(233,238,240,.9);box-shadow:0 0 2px #000}
-#crosshair i:nth-child(1){left:10px;top:0;width:2px;height:7px}
-#crosshair i:nth-child(2){left:10px;bottom:0;width:2px;height:7px}
-#crosshair i:nth-child(3){top:10px;left:0;height:2px;width:7px}
-#crosshair i:nth-child(4){top:10px;right:0;height:2px;width:7px}
+#crosshair i:nth-child(1){left:10px;top:calc(0px - var(--gap,0px));width:2px;height:7px;transition:top .07s}
+#crosshair i:nth-child(2){left:10px;bottom:calc(0px - var(--gap,0px));width:2px;height:7px;transition:bottom .07s}
+#crosshair i:nth-child(3){top:10px;left:calc(0px - var(--gap,0px));height:2px;width:7px;transition:left .07s}
+#crosshair i:nth-child(4){top:10px;right:calc(0px - var(--gap,0px));height:2px;width:7px;transition:right .07s}
 #crosshair.ads{opacity:.35}
 #hitmark{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%) rotate(45deg);opacity:0}
 #hitmark:before,#hitmark:after{content:"";position:absolute;background:#fff}
@@ -854,7 +854,7 @@ const keys = {};
 let isLocked = false, mouseDown = false, ads = false, triggerReleased = true;
 const RESERVE_START = [90, 36, 18], RESERVE_CAP = [120, 60, 24], KILL_AMMO = [15, 6, 3];
 let cur = 0, ammo = WEAPONS.map(w => w.mag), reserveAmmo = RESERVE_START.slice(), reloadT = 0, reloadDuration = 0, shotT = 0;
-let eyeCur = STAND_H - .12, bob = 0, recoilPitch = 0, recoilYaw = 0, kickZ = 0, weaponKick = 0, weaponRoll = 0, flashT = 0, deathRoll = 0;
+let eyeCur = STAND_H - .12, bob = 0, recoilPitch = 0, recoilYaw = 0, kickZ = 0, weaponKick = 0, weaponRoll = 0, flashT = 0, flashGun = 0, deathRoll = 0;
 let sens = 0.0004 + 5 * 0.00032;
 let respawnT = 0, vig = 0, hitT = 0, centerT = 0;
 let sMe = 0, sEn = 0, matchOver = false;
@@ -1002,7 +1002,7 @@ function updateFx(dt) {
     if (s.m.position.y < 0.02) { s.m.position.y = .02; s.v.multiplyScalar(.3); s.v.y = Math.abs(s.v.y) * .3; }
     if (s.life <= 0) s.m.visible = false;
   }
-  if (flashT > 0) { flashT -= dt; if (flashT <= 0) { guns[cur].userData.flash.visible = false; muzzleLight.intensity = 0; } else muzzleLight.intensity = 5 * (flashT / .05); }
+  if (flashT > 0) { flashT -= dt; if (flashT <= 0) { guns[flashGun].userData.flash.visible = false; muzzleLight.intensity = 0; } else muzzleLight.intensity = 5 * (flashT / .065); }
   if (E.flashT > 0) { E.flashT -= dt; if (E.flashT <= 0) E.flash.visible = false; }
 }
 
@@ -1021,6 +1021,12 @@ function updateHud(dt) {
   $('reload').firstElementChild.style.width = reloadT > 0 && reloadDuration > 0 ? (100 * (1 - reloadT / reloadDuration)) + '%' : '0';
   $('reload').style.visibility = reloadT > 0 ? 'visible' : 'hidden';
   $('crosshair').classList.toggle('ads', ads);
+  const movementBloom = Math.min(1, Math.hypot(P.vx, P.vz) / 6) * 4;
+  const airBloom = P.onGround ? 0 : 5;
+  const heatBloom = Math.min(3, heat * 2);
+  const stanceBonus = P.crouch ? 2 : 0;
+  const spreadGap = ads ? .5 : clamp(movementBloom + airBloom + heatBloom - stanceBonus, 0, 10);
+  $('crosshair').style.setProperty('--gap', spreadGap.toFixed(1) + 'px');
 }
 
 /* ---------- rede (PeerJS, ponto a ponto) ---------- */
@@ -1160,7 +1166,7 @@ function shoot() {
     } else if (r.wall) { if (r.wall.b && r.wall.b.glass) breakGlass(r.wall.b.gi, true); else impact(end, r.wall.n); }
   }
   sfxShot(cur, 1);
-  guns[cur].userData.flash.visible = true; guns[cur].userData.flash.rotation.z = rnd(0, 6.28); flashT = .05; muzzleLight.intensity = 5;
+  flashGun = cur; guns[flashGun].userData.flash.visible = true; guns[flashGun].userData.flash.rotation.z = rnd(0, 6.28); flashT = .065; muzzleLight.intensity = 5;
   kickZ = Math.min(kickZ + (w.pellets ? .085 : .04), .12);
   weaponKick = Math.min(weaponKick + w.kick * (w.pellets ? 5.5 : 3.5), w.pellets ? .28 : .18);
   weaponRoll += rnd(-.025, .025) * (w.pellets ? 1.5 : 1);
