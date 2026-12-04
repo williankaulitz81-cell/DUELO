@@ -917,6 +917,11 @@ function editorInitTargets(){
  editorTargets.forEach((o,i)=>{if(!o.userData.editorId)o.userData.editorId='scene-object-'+i;if(!o.userData.editorName)o.userData.editorName=o.name||('Objeto '+(i+1));});
  try{
   const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'{}');
+  for(const [id,v] of Object.entries(saved)){
+   if(!v.asset||editorTargets.some(o=>o.userData.editorId===id))continue;
+   const asset=editorBuildAsset(v.asset);asset.userData.editorId=id;asset.userData.editorAsset=v.asset;scene.add(asset);editorTargets.push(asset);
+   if(v.collider!==false)editorRegisterSavedCollider(asset);
+  }
   const apply=(o,v)=>{o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;editorSyncCollider(o);};
   for(const o of editorTargets){const v=saved[o.userData.editorId];if(v)apply(o,v);}
   for(const [id,v] of Object.entries(saved)){if(!v.cloneOf||editorTargets.some(o=>o.userData.editorId===id))continue;const source=editorTargets.find(o=>o.userData.editorId===v.cloneOf);if(!source)continue;const clone=source.clone(true);clone.userData.editorId=id;clone.userData.editorSource=v.cloneOf;clone.userData.editorName=(source.userData.editorName||source.name||'Grupo')+' · cópia';scene.add(clone);editorTargets.push(clone);editorCloneCollider(source,clone);apply(clone,v);}
@@ -951,7 +956,7 @@ function editorDuplicate(){
  const clone=editorSelected.clone(true);clone.userData.editorId=id;clone.userData.editorSource=source;clone.userData.editorName=(editorSelected.userData.editorName||editorSelected.name||'Objeto')+' · cópia';clone.position.x+=3;scene.add(clone);editorTargets.push(clone);editorCloneCollider(editorSelected,clone);editorSelect(clone);
 }
 function editorSave(){
- const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible,cloneOf:o.userData.editorSource||null};
+ const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible,cloneOf:o.userData.editorSource||null,asset:o.userData.editorAsset||null,collider:!!o.userData.editorCollider};
  try{localStorage.setItem(editorStoreKey,JSON.stringify(data));$('editorSelected').textContent='Cenário salvo neste navegador'+(editorSelected?' · '+(editorSelected.userData.editorName||editorSelected.userData.editorId):'');}
  catch(e){$('editorSelected').textContent='Falha ao salvar: armazenamento indisponível.';}
 }
@@ -1064,6 +1069,12 @@ function editorRegisterObject(o,withCollider=true){
  }
  scene.add(o);editorTargets.push(o);editorSelect(o);
 }
+function editorRegisterSavedCollider(o){
+ o.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(o),inv=o.matrixWorld.clone().invert(),pts=[];
+ for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])pts.push(new THREE.Vector3(x,y,z).applyMatrix4(inv));
+ const b={x0:bounds.min.x,x1:bounds.max.x,y0:bounds.min.y,y1:bounds.max.y,z0:bounds.min.z,z1:bounds.max.z,editorOwner:o,editorLocalCorners:pts,editorGenerated:true};
+ BOXES.push(b);o.userData.editorCollider=b;
+}
 function editorAddAsset(id){
  const o=editorBuildAsset(id);editorPlaceAtCamera(o);editorRegisterObject(o,true);
  $('editorSelected').textContent='Adicionado: '+o.userData.editorName+' · selecione e ajuste';
@@ -1107,12 +1118,12 @@ addEventListener('keydown',e=>{
  else if(e.code==='ArrowUp')editorNudge('z',-step);else if(e.code==='ArrowDown')editorNudge('z',step);
  else if(e.code==='KeyQ')editorRotate(Math.PI/36);else if(e.code==='KeyE')editorRotate(-Math.PI/36);
  else if(e.code==='PageUp')editorNudge('y',step);else if(e.code==='PageDown')editorNudge('y',-step);
- else if(e.code==='Delete'){editorSelected.visible=false;editorSelect(null);}
+ else if(e.code==='Delete'){editorSelected.visible=false;BOXES=BOXES.filter(b=>b.editorOwner!==editorSelected);editorSelected.userData.editorCollider=null;editorSelect(null);}
 });
 addEventListener('keyup',e=>{editorKeys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in editorKeys)editorKeys[k]=false;});
 $('btnEditor').onclick=editorEnter;$('editorSave').onclick=editorSave;$('editorExit').onclick=editorExit;
-$('editorDuplicate').onclick=editorDuplicate;$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;editorSelect(null);}};
+$('editorDuplicate').onclick=editorDuplicate;$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;BOXES=BOXES.filter(b=>b.editorOwner!==editorSelected);editorSelected.userData.editorCollider=null;editorSelect(null);}};
 $('editorRestore').onclick=()=>{if(confirm('Apagar as alterações salvas e recarregar o cenário original?')){try{localStorage.removeItem(editorStoreKey);localStorage.removeItem('duelo-admin-scene-v1');}catch(e){}location.reload();}};
 $('edXm').onclick=()=>editorNudge('x',-1);$('edXp').onclick=()=>editorNudge('x',1);
 $('edYm').onclick=()=>editorNudge('y',-1);$('edYp').onclick=()=>editorNudge('y',1);
