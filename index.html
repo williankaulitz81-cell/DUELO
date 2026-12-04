@@ -1157,6 +1157,13 @@ async function editorRestoreRemoteAssets(saved){
    o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;o.updateMatrixWorld(true);editorSyncCollider(o);
   }catch(err){console.warn('[DUELO] Modelo salvo não pôde ser restaurado:',id,err);}
  }
+ for(const [id,v] of Object.entries(saved||{})){
+  if(!v||!v.cloneOf||editorTargets.some(o=>o.userData.editorId===id))continue;
+  const source=editorTargets.find(o=>o.userData.editorId===v.cloneOf);if(!source)continue;
+  const clone=source.clone(true);clone.userData.editorId=id;clone.userData.editorSource=v.cloneOf;clone.userData.editorName=v.name||((source.userData.editorName||source.name||'Modelo')+' · cópia');
+  scene.add(clone);editorTargets.push(clone);editorCloneCollider(source,clone);
+  clone.position.set(...v.p);clone.rotation.set(...v.r);clone.scale.set(...v.s);clone.visible=v.visible!==false;clone.updateMatrixWorld(true);editorSyncCollider(clone);
+ }
 }
 const editorMaterials={
  concrete:new THREE.MeshStandardMaterial({color:0x788386,roughness:.94}),
