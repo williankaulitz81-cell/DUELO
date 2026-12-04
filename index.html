@@ -288,7 +288,7 @@ window.__duelReady = true;
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const QUALITY = ['low','med','high'].includes(params.get('q')) ? params.get('q') : 'low';
+const QUALITY = ['low','med','high'].includes(params.get('q')) ? params.get('q') : 'med';
 const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const PREFIX = 'duelo-arena-';
 const GOAL = 10;
@@ -302,23 +302,23 @@ const UP = new THREE.Vector3(0, 1, 0);
 /* ---------- renderer e cena ---------- */
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'low-power', precision: 'mediump' });
+  renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance', precision: 'highp' });
 } catch (e) {
   $('status').className = 'status err'; $('status').textContent = 'Não foi possível iniciar o WebGL. Ative a aceleração de hardware no Chrome (chrome://settings/system) e recarregue.';
   throw e;
 }
-let pr = Math.min(window.devicePixelRatio || 1, QUALITY === 'high' ? 1.25 : QUALITY === 'med' ? 1 : .78, isTouchDevice ? .9 : 1.25);
+let pr = Math.min(window.devicePixelRatio || 1, QUALITY === 'high' ? 1.5 : QUALITY === 'med' ? 1.25 : 1, isTouchDevice ? .9 : 1.5);
 renderer.setPixelRatio(pr);
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
-renderer.shadowMap.enabled = QUALITY === 'high';
+renderer.toneMappingExposure = 1.28;
+renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b1114);
-scene.fog = new THREE.FogExp2(0x0b1114, 0.008);
+scene.background = new THREE.Color(0x151e22);
+scene.fog = new THREE.FogExp2(0x151e22, 0.0055);
 const camera = new THREE.PerspectiveCamera(78, innerWidth / innerHeight, 0.05, 160);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
@@ -523,14 +523,15 @@ function buildWorld() {
     addBox(-34,z,2.0,1.65,3.2,matMetal);
   }
   // iluminação: contagem fixa de luzes (evita recompilar shaders durante o jogo)
-  scene.add(new THREE.HemisphereLight(0xb7d0d4, 0x20272a, 0.68));
-  const sun = new THREE.DirectionalLight(0xd9e8eb, 1.18);
+  scene.add(new THREE.HemisphereLight(0xd5e5ec, 0x465057, 1.35));
+  const sun = new THREE.DirectionalLight(0xfff0dc, 1.65);
   sun.position.set(16, 34, 10); sun.target.position.set(0, 0, 0);
-  sun.castShadow = renderer.shadowMap.enabled;
-  const ss = QUALITY === 'high' ? 1024 : 512; sun.shadow.mapSize.set(ss, ss);
-  Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 5, far: 80 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+  sun.castShadow = true;
+  const ss = QUALITY === 'high' ? 2048 : QUALITY === 'med' ? 1536 : 1024; sun.shadow.mapSize.set(ss, ss);
+  Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 2, far: 90 });
+  sun.shadow.bias = -0.00018; sun.shadow.normalBias = 0.025; sun.shadow.radius = QUALITY === 'high' ? 3 : 2;
   scene.add(sun, sun.target);
+  const fill = new THREE.DirectionalLight(0x9fc6d8, 0.48); fill.position.set(-22, 15, -18); scene.add(fill);
   const lampMat = new THREE.MeshBasicMaterial({ color: 0xffd9a8 });
   for (const [x, z] of [[-19, -19], [19, 19], [-19, 19], [19, -19]]) {
     const pl = new THREE.PointLight(0xffa860, 55, 26, 2); pl.position.set(x, 5.6, z); scene.add(pl);
@@ -1400,7 +1401,7 @@ const avatarMats = {
  lens:new THREE.MeshStandardMaterial({color:0xff8a36,emissive:0x8b2d08,emissiveIntensity:.45}),
  metal:new THREE.MeshStandardMaterial({color:0x687477,roughness:.38,metalness:.72})
 };
-function buildCombatant(showHead=true,showArms=true) {
+function buildCombatant(showHead=true,showArms=true,mats=avatarMats) {
  const root=new THREE.Group();
  const make=(p,g,mat,x,y,z)=>{const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m;};
  const oval=(p,mat,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{
@@ -1410,58 +1411,64 @@ function buildCombatant(showHead=true,showArms=true) {
  const limb=(p,mat,x,y,z,sx,sy,sz,rx=0)=>oval(p,mat,x,y,z,sx,sy,sz,rx);
  const torso=new THREE.Group();torso.position.y=.98;root.add(torso);
  // Colete sobre o tronco: volumes sobrepostos arredondados em vez de caixas rígidas.
- oval(torso,avatarMats.fabric,0,0,0,.30,.34,.19);
- oval(torso,avatarMats.armor,0,.015,-.035,.32,.25,.205);
- oval(torso,avatarMats.dark,0,.015,-.205,.115,.255,.035);
- oval(torso,avatarMats.dark,0,-.275,0,.31,.055,.19);
+ oval(torso,mats.fabric,0,0,0,.30,.34,.19);
+ oval(torso,mats.armor,0,.015,-.035,.32,.25,.205);
+ oval(torso,mats.dark,0,.015,-.205,.115,.255,.035);
+ oval(torso,mats.dark,0,-.275,0,.31,.055,.19);
  for(const side of [-1,1]){
-  oval(torso,avatarMats.dark,side*.205,-.08,-.19,.085,.12,.055);
-  oval(torso,avatarMats.metal,side*.22,.17,-.19,.055,.075,.045);
-  oval(torso,avatarMats.fabric2,side*.34,.20,0,.095,.13,.105);
+  oval(torso,mats.dark,side*.205,-.08,-.19,.085,.12,.055);
+  oval(torso,mats.metal,side*.22,.17,-.19,.055,.075,.045);
+  oval(torso,mats.fabric2,side*.34,.20,0,.095,.13,.105);
   // Bolsos do colete e placas laterais.
-  oval(torso,avatarMats.dark,side*.16,-.07,-.215,.105,.105,.035);
-  oval(torso,avatarMats.metal,side*.16,-.07,-.247,.045,.018,.012);
+  oval(torso,mats.dark,side*.16,-.07,-.215,.105,.105,.035);
+  oval(torso,mats.metal,side*.16,-.07,-.247,.045,.018,.012);
  }
- oval(torso,avatarMats.dark,0,.10,.19,.20,.21,.075);
+ oval(torso,mats.dark,0,.10,.19,.20,.21,.075);
  const head=new THREE.Group();head.position.set(0,1.55,0);root.add(head);
  // Capacete e viseira com contorno curvo.
- oval(head,avatarMats.skin,0,-.015,0,.145,.17,.14);
- oval(head,avatarMats.dark,0,.055,.005,.17,.19,.16);
- oval(head,avatarMats.fabric2,0,.17,-.005,.175,.055,.155);
- oval(head,avatarMats.visor,0,.012,-.132,.15,.045,.025);
- oval(head,avatarMats.lens,0,.012,-.155,.085,.012,.009);
+ oval(head,mats.skin,0,-.015,0,.145,.17,.14);
+ oval(head,mats.dark,0,.055,.005,.17,.19,.16);
+ oval(head,mats.fabric2,0,.17,-.005,.175,.055,.155);
+ oval(head,mats.visor,0,.012,-.132,.15,.045,.025);
+ oval(head,mats.lens,0,.012,-.155,.085,.012,.009);
  head.visible=showHead;
  const legs=[];
  for(const side of [-1,1]){
   const leg=new THREE.Group();leg.position.set(side*.16,.72,0);root.add(leg);
-  limb(leg,avatarMats.fabric,0,-.20,0,.105,.245,.115);
-  oval(leg,avatarMats.dark,0,-.405,-.005,.112,.075,.12);
-  limb(leg,avatarMats.fabric2,0,-.64,.012,.09,.205,.10);
-  oval(leg,avatarMats.dark,0,-.855,-.045,.115,.07,.17);
-  oval(leg,avatarMats.metal,0,-.875,-.075,.085,.025,.12);
+  limb(leg,mats.fabric,0,-.20,0,.105,.245,.115);
+  oval(leg,mats.dark,0,-.405,-.005,.112,.075,.12);
+  limb(leg,mats.fabric2,0,-.64,.012,.09,.205,.10);
+  oval(leg,mats.dark,0,-.855,-.045,.115,.07,.17);
+  oval(leg,mats.metal,0,-.875,-.075,.085,.025,.12);
   legs.push(leg);
  }
  const arms=[];
  for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.35,1.27,-.015);torso.add(arm);
-  limb(arm,avatarMats.fabric2,side*.015,-.18,-.015,.09,.205,.105);
-  oval(arm,avatarMats.armor,side*.015,-.37,-.035,.105,.075,.11);
-  limb(arm,avatarMats.fabric,side*.012,-.57,-.085,.075,.19,.085);
-  oval(arm,avatarMats.dark,side*.012,-.755,-.13,.075,.065,.08);
-  oval(arm,avatarMats.dark,side*.012,-.79,-.17,.07,.055,.06);
+  limb(arm,mats.fabric2,side*.015,-.18,-.015,.09,.205,.105);
+  oval(arm,mats.armor,side*.015,-.37,-.035,.105,.075,.11);
+  limb(arm,mats.fabric,side*.012,-.57,-.085,.075,.19,.085);
+  oval(arm,mats.dark,side*.012,-.755,-.13,.075,.065,.08);
+  oval(arm,mats.dark,side*.012,-.79,-.17,.07,.055,.06);
   arms.push(arm);
  }
  const rifle=new THREE.Group();rifle.position.set(.11,.38,-.36);torso.add(rifle);
- oval(rifle,avatarMats.dark,0,0,-.12,.07,.07,.28);
- oval(rifle,avatarMats.metal,0,.035,-.22,.045,.04,.20);
- oval(rifle,avatarMats.fabric,0,-.10,-.015,.05,.12,.065);
- const barrel=make(rifle,new THREE.CylinderGeometry(.018,.018,.32,12),avatarMats.dark,0,.02,-.46);
+ oval(rifle,mats.dark,0,0,-.12,.07,.07,.28);
+ oval(rifle,mats.metal,0,.035,-.22,.045,.04,.20);
+ oval(rifle,mats.fabric,0,-.10,-.015,.05,.12,.065);
+ const barrel=make(rifle,new THREE.CylinderGeometry(.018,.018,.32,12),mats.dark,0,.02,-.46);
  barrel.rotation.x=Math.PI/2;
- oval(rifle,avatarMats.dark,0,-.10,-.22,.035,.06,.09);
+ oval(rifle,mats.dark,0,-.10,-.22,.035,.06,.09);
  rifle.visible=showArms;arms.forEach(a=>a.visible=showArms);
  return {root,legs,arms,head,torso,rifle};
 }
-const enemyRig=buildCombatant(true,true),enemyG=enemyRig.root;
+const enemyMats=Object.fromEntries(Object.entries(avatarMats).map(([k,v])=>[k,v.clone()]));
+enemyMats.fabric.color.setHex(0x8a4528); enemyMats.fabric2.color.setHex(0xc16b35);
+enemyMats.armor.color.setHex(0xe08a3c); enemyMats.dark.color.setHex(0x29201c);
+enemyMats.visor.color.setHex(0x241b19); enemyMats.lens.color.setHex(0xffd05a);
+enemyMats.lens.emissive.setHex(0xff7a16); enemyMats.lens.emissiveIntensity=0.9;
+enemyMats.metal.color.setHex(0xd0a16e);
+const enemyRig=buildCombatant(true,true,enemyMats),enemyG=enemyRig.root;
 const localRig=buildCombatant(false,false),localG=localRig.root;
 // Flash de disparo do bot: objeto explícito usado por botFire() e updateFx().
 E.flash = new THREE.Mesh(new THREE.SphereGeometry(.12,8,6), new THREE.MeshBasicMaterial({color:0xffa34a,transparent:true,opacity:.95}));
