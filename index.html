@@ -1272,7 +1272,7 @@ function spawnBot() {
   let best = SPAWNS[0], bd = -1; for (const s of SPAWNS) { const d = Math.hypot(s[0] - P.x, s[1] - P.z); if (d > bd) { bd = d; best = s; } }
   Object.assign(E, { x: best[0], y: 0, z: best[1], vx: 0, vy: 0, vz: 0, alive: true, has: true, crouch: false, h: STAND_H });
   bot.hp = mode === 'zombies' ? 90 + zombieWave * 18 : 100; bot.react = 0; bot.burst = 0; bot.pause = 1; bot.losTimer = 0; bot.hasLos = false;
-  enemyRig.rifle.visible = mode !== 'zombies';
+  if (enemyRig && enemyRig.rifle) enemyRig.rifle.visible = mode !== 'zombies';
 }
 function botTakeDamage(d) {
   if (!E.alive) return; bot.hp -= d;
