@@ -176,18 +176,19 @@ select{background:rgba(16,20,23,.7);border:1px solid rgba(233,238,240,.28);color
 @media (pointer:coarse){#touchControls{display:block}#hp{left:14px;bottom:168px}#ammo{right:14px;bottom:250px}#score{top:10px;gap:8px}#score b{font-size:26px}#feed{top:52px;right:8px}#net{top:12px;left:10px;font-size:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-#editorPanel{position:fixed;z-index:30;top:14px;left:14px;width:min(330px,calc(100vw - 28px));padding:15px;background:rgba(8,13,17,.95);border:1px solid #ff874c;box-shadow:0 18px 55px #0009;color:#e9eef0;display:none;backdrop-filter:blur(12px)}
+#editorPanel{position:fixed;z-index:30;top:12px;left:12px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:14px;background:rgba(7,12,16,.96);border:1px solid #ff874c;box-shadow:0 18px 55px #0009;color:#e9eef0;display:none;backdrop-filter:blur(12px)}
 #editorPanel.active{display:block}#editorPanel h2{font-size:17px;letter-spacing:.12em;color:#ff9a5c;margin-bottom:6px}
-#editorPanel p{font-size:12px;line-height:1.5;color:#aab8bd;margin-bottom:11px}
-#editorPanel .editorInfo{padding:9px;background:#ffffff0a;border:1px solid #ffffff18;margin-bottom:10px;font-size:12px;overflow-wrap:anywhere}
-#editorPanel .editorGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-#editorPanel button{border:1px solid #ffffff2b;background:#ffffff0c;padding:9px 7px;color:#eef3f4;font-weight:700;font-size:11px}
+#editorPanel p{font-size:12px;line-height:1.45;color:#aab8bd;margin-bottom:10px}
+#editorPanel .editorInfo{padding:9px;background:#ffffff0a;border:1px solid #ffffff18;margin-bottom:9px;font-size:12px;overflow-wrap:anywhere}
+#editorPanel .editorGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+#editorPanel button{border:1px solid #ffffff2b;background:#ffffff0c;padding:8px 6px;color:#eef3f4;font-weight:700;font-size:10px}
 #editorPanel button:hover{border-color:#ff6a1f;background:#ff6a1f20}#editorPanel button.primary{background:#ff6a1f;color:#1b1009;border-color:#ff6a1f}
-#editorPanel .editorHint{font-size:11px;color:#87989e;margin-top:10px;line-height:1.6}
+#editorPanel .editorHint{font-size:10px;color:#9aabb0;margin-top:8px;line-height:1.55}
+#editorPanel .editorSection{font-size:10px;letter-spacing:.15em;color:#ffad7c;font-weight:800;margin:10px 0 5px}
 #editorCrosshair{position:fixed;z-index:29;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;display:none}
 #editorCrosshair:before,#editorCrosshair:after{content:"";position:absolute;background:#ff8a43;box-shadow:0 0 8px #ff6a1f}
 #editorCrosshair:before{left:8px;top:0;width:2px;height:18px}#editorCrosshair:after{left:0;top:8px;width:18px;height:2px}
-@media(max-width:600px){#editorPanel{top:7px;left:7px;padding:10px}#editorPanel .editorHint{font-size:10px}}
+@media(max-width:600px){#editorPanel{top:6px;left:6px;width:min(300px,calc(100vw - 12px));padding:9px}#editorPanel .editorHint{font-size:9px}}
 </style>
 
 <script type="importmap">
@@ -281,17 +282,25 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
 </div>
 
 <div id="editorPanel">
-  <h2>EDITOR DE CENÁRIO</h2>
-  <p>Modo local de construção. As partidas ficam bloqueadas enquanto o editor estiver aberto.</p>
+  <h2>ADMINISTRADOR · EDITOR 3D</h2>
+  <p>Câmera livre: clique no cenário para capturar o mouse. Esc libera o cursor.</p>
   <div class="editorInfo" id="editorSelected">Nenhum objeto selecionado</div>
+  <div class="editorSection">TRANSFORMAR OBJETO INTEIRO</div>
   <div class="editorGrid">
-    <button id="editorSave" class="primary">SALVAR CENÁRIO</button>
-    <button id="editorExit">SAIR DO EDITOR</button>
-    <button id="editorDuplicate">DUPLICAR OBJETO</button>
-    <button id="editorDelete">OCULTAR OBJETO</button>
+    <button id="edXm">X −</button><button id="edXp">X +</button>
+    <button id="edYm">Y −</button><button id="edYp">Y +</button>
+    <button id="edZm">Z −</button><button id="edZp">Z +</button>
+    <button id="edRotL">GIRAR − 15°</button><button id="edRotR">GIRAR + 15°</button>
+    <button id="edScaleM">DIMINUIR</button><button id="edScaleP">AUMENTAR</button>
+    <button id="editorDuplicate">DUPLICAR GRUPO</button><button id="editorDelete">OCULTAR GRUPO</button>
+  </div>
+  <div class="editorSection">CENÁRIO</div>
+  <div class="editorGrid">
+    <button id="editorSave" class="primary">SALVAR</button>
+    <button id="editorExit">SAIR</button>
     <button id="editorRestore">RESTAURAR MAPA</button>
   </div>
-  <div class="editorHint">Clique em um objeto e arraste para reposicionar.<br>WASD / setas: mover · Q / E: girar<br>Page Up / Page Down: altura · Shift: movimento maior<br>Delete: ocultar · Ctrl + S: salvar · Esc: sair</div>
+  <div class="editorHint"><b>Câmera:</b> WASD mover · Mouse olhar · Espaço subir · Ctrl descer · Shift acelerar · roda do mouse velocidade.<br><b>Objeto:</b> clique para selecionar o conjunto inteiro · setas mover X/Z · Page Up/Down mover Y · Q/E girar · Delete ocultar · Ctrl+S salvar · Esc liberar mouse.</div>
 </div>
 <div id="editorCrosshair"></div>
 <div id="pause" class="panel hidden"><div class="card"><div class="title">Clique para jogar</div><p class="sub" id="pauseSub">O mouse fica preso à janela. Esc libera.</p></div></div>
@@ -677,8 +686,10 @@ function buildExterior(){
  addBox(53,27,9,3.6,10,bldgMat);addBox(53,27,9.4,.3,10.4,roofMat2,3.6);
  const glass=new THREE.MeshStandardMaterial({color:0x8dbac5,metalness:.45,roughness:.18,emissive:0x14252b});
  for(const x of [73,79,85]){const win=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,.08),glass);win.position.set(x,-21.8,6.02);scene.add(win);}
+ const editorBoothStart=scene.children.length,editorBoothBoxStart=BOXES.length;
  const booth=new THREE.Mesh(new THREE.BoxGeometry(4,2.8,4),bldgMat);booth.position.set(45,1.4,-15);booth.castShadow=true;booth.receiveShadow=true;scene.add(booth);BOXES.push({x0:42.9,x1:47.1,y0:0,y1:2.8,z0:-17.1,z1:-12.9});
  const boothGlass=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.1,.08),glass);boothGlass.position.set(45,1.9,-12.94);scene.add(boothGlass);
+ editorMakeAssembly('Guarita',editorBoothStart,editorBoothBoxStart);
  for(const z of [-6.15,6.15]){const post=new THREE.Mesh(new THREE.BoxGeometry(.65,7,.65),frameMat);post.position.set(38.45,3.5,z);post.castShadow=true;scene.add(post);}
  const lintel=new THREE.Mesh(new THREE.BoxGeometry(1.1,.65,13.2),frameMat);lintel.position.set(38.45,6.55,0);scene.add(lintel);
  const gateGroup=new THREE.Group();gateGroup.position.set(38.48,0,0);scene.add(gateGroup);
@@ -788,6 +799,7 @@ function makeCar(color=0x34434a){
  }
 
  // Prédio de manutenção conectado à arena: acesso livre pelo vão da parede sul.
+ const editorMaintenanceStart=scene.children.length,editorMaintenanceBoxStart=BOXES.length;
  const bx=-20,bz=45.5,bw=18,bd=11,bh=4.6;
  const buildingWall=new THREE.MeshStandardMaterial({color:0x46545a,roughness:.82,metalness:.18});
  const buildingTrim=new THREE.MeshStandardMaterial({color:0x1d292e,roughness:.58,metalness:.62});
@@ -823,83 +835,160 @@ function makeCar(color=0x34434a){
  // Carro de serviço estacionado no pátio lateral.
  const serviceCar=makeCar(0x58665f);serviceCar.position.set(-47,0,-25);serviceCar.rotation.y=Math.PI/2;scene.add(serviceCar);
  BOXES.push({x0:-49.35,x1:-44.65,y0:0,y1:1.9,z0:-27.35,z1:-22.65});
+ editorMakeAssembly('Prédio de manutenção',editorMaintenanceStart,editorMaintenanceBoxStart);
 }
 buildExterior();
 
-/* ---------- editor local de cenário ---------- */
-let editorMode=false,editorTargets=[],editorSelected=null,editorHelper=null,editorDragging=false,editorCloneCounter=0;
-const editorRay=new THREE.Raycaster(),editorMouse=new THREE.Vector2(),editorGround=new THREE.Plane(new THREE.Vector3(0,1,0),0),editorHit=new THREE.Vector3(),editorOffset=new THREE.Vector3();
-const editorStoreKey='duelo-admin-scene-v1';
+/* ---------- editor administrador 3D: câmera livre + assemblies ---------- */
+let editorMode=false,editorTargets=[],editorSelected=null,editorHelper=null,editorCloneCounter=0;
+const editorRay=new THREE.Raycaster(),editorMouse=new THREE.Vector2(),editorStoreKey='duelo-admin-scene-v2';
+const editorKeys=Object.create(null);
+let editorYaw=0,editorPitch=-.22,editorSpeed=12;
+function editorMakeAssembly(name,childStart,boxStart){
+ const children=scene.children.slice(childStart).filter(o=>o&&o.isObject3D&&o!==camera&&o!==localG&&o!==enemyG&&o!==gunRoot);
+ if(!children.length)return null;
+ const bounds=new THREE.Box3();for(const o of children){o.updateMatrixWorld(true);bounds.expandByObject(o);}
+ const center=bounds.isEmpty()?new THREE.Vector3():bounds.getCenter(new THREE.Vector3());
+ const group=new THREE.Group();group.name=name;group.userData.editorName=name;group.userData.editorId='assembly-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+ group.position.copy(center);scene.add(group);
+ for(const child of children)group.attach(child);
+ group.updateMatrixWorld(true);
+ const inv=group.matrixWorld.clone().invert();
+ for(const b of BOXES.slice(boxStart)){
+  b.editorOwner=group;
+  if(b.mesh){b.editorMesh=b.mesh;}
+  else{
+   const pts=[];for(const x of [b.x0,b.x1])for(const y of [b.y0,b.y1])for(const z of [b.z0,b.z1])pts.push(new THREE.Vector3(x,y,z).applyMatrix4(inv));
+   b.editorLocalCorners=pts;
+  }
+ }
+ return group;
+}
 function editorRootFor(obj){let root=obj;while(root.parent&&root.parent!==scene)root=root.parent;return root.parent===scene?root:null;}
 function editorInitTargets(){
- editorTargets=scene.children.filter(o=>o!==camera&&o!==localG&&o!==enemyG&&o!==gunRoot&&o.isObject3D&&(o.isMesh||o.isGroup)&&!(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry')&&(o.isMesh||o.children.some(c=>c.isMesh)));
- editorTargets.forEach((o,i)=>{if(!o.userData.editorId)o.userData.editorId='scene-object-'+i;});
+ editorTargets=scene.children.filter(o=>o!==camera&&o!==localG&&o!==enemyG&&o!==gunRoot&&o.isObject3D&&(o.isMesh||o.isGroup)&&!(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry')&&(o.isMesh||o.children.length));
+ editorTargets.forEach((o,i)=>{if(!o.userData.editorId)o.userData.editorId='scene-object-'+i;if(!o.userData.editorName)o.userData.editorName=o.name||('Objeto '+(i+1));});
  try{
   const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'{}');
   const apply=(o,v)=>{o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;editorSyncCollider(o);};
   for(const o of editorTargets){const v=saved[o.userData.editorId];if(v)apply(o,v);}
-  for(const [id,v] of Object.entries(saved)){if(!v.cloneOf||editorTargets.some(o=>o.userData.editorId===id))continue;const source=editorTargets.find(o=>o.userData.editorId===v.cloneOf);if(!source)continue;const clone=source.clone(true);clone.userData.editorId=id;clone.userData.editorSource=v.cloneOf;scene.add(clone);editorTargets.push(clone);editorCloneCollider(source,clone);apply(clone,v);}
+  for(const [id,v] of Object.entries(saved)){if(!v.cloneOf||editorTargets.some(o=>o.userData.editorId===id))continue;const source=editorTargets.find(o=>o.userData.editorId===v.cloneOf);if(!source)continue;const clone=source.clone(true);clone.userData.editorId=id;clone.userData.editorSource=v.cloneOf;clone.userData.editorName=(source.userData.editorName||source.name||'Grupo')+' · cópia';scene.add(clone);editorTargets.push(clone);editorCloneCollider(source,clone);apply(clone,v);}
  }catch(e){console.warn('[DUELO] Layout salvo não pôde ser carregado.',e);}
 }
+function editorSetBox(b,box){b.x0=box.min.x;b.x1=box.max.x;b.y0=box.min.y;b.y1=box.max.y;b.z0=box.min.z;b.z1=box.max.z;}
 function editorSyncCollider(o){
- for(const b of BOXES){if(b.mesh!==o)continue;
-  const p=o.geometry&&o.geometry.parameters;if(!p)continue;
-  const w=p.width*o.scale.x,d=p.depth*o.scale.z,h=p.height*o.scale.y,c=Math.cos(o.rotation.y),sn=Math.sin(o.rotation.y);
-  const ex=Math.abs(c)*w/2+Math.abs(sn)*d/2,ez=Math.abs(sn)*w/2+Math.abs(c)*d/2;
-  b.x0=o.position.x-ex;b.x1=o.position.x+ex;b.z0=o.position.z-ez;b.z1=o.position.z+ez;b.y0=o.position.y-h/2;b.y1=o.position.y+h/2;
+ o.updateMatrixWorld(true);
+ for(const b of BOXES){
+  if(b.editorOwner===o&&b.editorLocalCorners){
+   const pts=b.editorLocalCorners.map(p=>p.clone().applyMatrix4(o.matrixWorld));
+   const box=new THREE.Box3().setFromPoints(pts);editorSetBox(b,box);
+  }else if((b.editorOwner===o||b.mesh===o||b.editorMesh&&o===editorRootFor(b.editorMesh))&&b.mesh){
+   b.mesh.updateMatrixWorld(true);editorSetBox(b,new THREE.Box3().setFromObject(b.mesh));
+  }else if(o.isGroup&&b.editorOwner===o&&b.mesh){
+   b.mesh.updateMatrixWorld(true);editorSetBox(b,new THREE.Box3().setFromObject(b.mesh));
+  }
  }
 }
 function editorCloneCollider(source,clone){
- const b=BOXES.find(x=>x.mesh===source);if(!b)return;const dx=clone.position.x-source.position.x,dy=clone.position.y-source.position.y,dz=clone.position.z-source.position.z;
- BOXES.push({...b,mesh:clone,x0:b.x0+dx,x1:b.x1+dx,y0:b.y0+dy,y1:b.y1+dy,z0:b.z0+dz,z1:b.z1+dz});
+ const sourceMeshes=[],cloneMeshes=[];source.traverse(o=>{if(o.isMesh)sourceMeshes.push(o);});clone.traverse(o=>{if(o.isMesh)cloneMeshes.push(o);});
+ for(const b of BOXES){
+  if(b.editorOwner===source&&!b.mesh&&b.editorLocalCorners){BOXES.push({...b,editorOwner:clone,editorLocalCorners:b.editorLocalCorners.map(p=>p.clone())});continue;}
+  if(b.mesh&&sourceMeshes.includes(b.mesh)){const idx=sourceMeshes.indexOf(b.mesh),mesh=cloneMeshes[idx];if(mesh){const nb={...b,mesh,editorMesh:mesh,editorOwner:clone};BOXES.push(nb);}}
+ }
+ editorSyncCollider(clone);
 }
 function editorDuplicate(){
- if(!editorSelected)return;const source=editorSelected.userData.editorSource||editorSelected.userData.editorId;
+ if(!editorSelected)return;
+ const source=editorSelected.userData.editorSource||editorSelected.userData.editorId;
  let id;do{id='editor-clone-'+(++editorCloneCounter);}while(editorTargets.some(o=>o.userData.editorId===id));
- const clone=editorSelected.clone(true);clone.userData.editorId=id;clone.userData.editorSource=source;clone.position.x+=2.5;scene.add(clone);editorTargets.push(clone);editorCloneCollider(editorSelected,clone);editorSelect(clone);
+ const clone=editorSelected.clone(true);clone.userData.editorId=id;clone.userData.editorSource=source;clone.userData.editorName=(editorSelected.userData.editorName||editorSelected.name||'Objeto')+' · cópia';clone.position.x+=3;scene.add(clone);editorTargets.push(clone);editorCloneCollider(editorSelected,clone);editorSelect(clone);
 }
 function editorSave(){
  const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible,cloneOf:o.userData.editorSource||null};
- try{localStorage.setItem(editorStoreKey,JSON.stringify(data));$('editorSelected').textContent='Cenário salvo neste navegador'+(editorSelected?' · '+editorSelected.userData.editorId:'');}catch(e){$('editorSelected').textContent='Falha ao salvar neste navegador.';}
+ try{localStorage.setItem(editorStoreKey,JSON.stringify(data));$('editorSelected').textContent='Cenário salvo neste navegador'+(editorSelected?' · '+(editorSelected.userData.editorName||editorSelected.userData.editorId):'');}
+ catch(e){$('editorSelected').textContent='Falha ao salvar: armazenamento indisponível.';}
 }
 function editorSelect(o){
- editorSelected=o;if(editorHelper){scene.remove(editorHelper);editorHelper.geometry.dispose();editorHelper=null;}
- if(o){editorHelper=new THREE.BoxHelper(o,0xff7a2b);scene.add(editorHelper);$('editorSelected').textContent='Selecionado: '+o.userData.editorId;}else $('editorSelected').textContent='Nenhum objeto selecionado';
+ editorSelected=o;
+ if(editorHelper){scene.remove(editorHelper);editorHelper.geometry.dispose();editorHelper.material.dispose();editorHelper=null;}
+ if(o){editorHelper=new THREE.BoxHelper(o,0xff7a2b);scene.add(editorHelper);$('editorSelected').textContent='Selecionado: '+(o.userData.editorName||o.name||o.userData.editorId||'Objeto');}
+ else $('editorSelected').textContent='Nenhum objeto selecionado';
 }
 function editorEnter(){
- if(inGame||editorMode)return;editorInitTargets();editorMode=true;editorSelect(null);
+ if(inGame||editorMode)return;
+ editorInitTargets();editorMode=true;editorSelect(null);
  $('menu').classList.add('hidden');$('hud').classList.add('hidden');$('pause').classList.add('hidden');$('end').classList.add('hidden');
  $('editorPanel').classList.add('active');$('editorCrosshair').style.display='block';
- enemyG.visible=false;localG.visible=false;guns.forEach(g=>g.visible=false);camera.position.set(0,92,105);camera.lookAt(0,0,0);camera.fov=58;camera.updateProjectionMatrix();
+ enemyG.visible=false;localG.visible=false;guns.forEach(g=>g.visible=false);
+ editorYaw=0;editorPitch=-.2;editorSpeed=12;
+ camera.position.set(0,16,58);camera.rotation.order='YXZ';camera.rotation.set(editorPitch,editorYaw,0);camera.fov=70;camera.updateProjectionMatrix();
 }
-function editorExit(){if(!editorMode)return;editorSave();editorMode=false;editorDragging=false;editorSelect(null);$('editorPanel').classList.remove('active');$('editorCrosshair').style.display='none';$('menu').classList.remove('hidden');}
-function editorPointerDown(e){
+function editorExit(){
+ if(!editorMode)return;editorSave();editorMode=false;editorSelect(null);
+ $('editorPanel').classList.remove('active');$('editorCrosshair').style.display='none';
+ if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();
+ $('menu').classList.remove('hidden');
+}
+function editorPick(e){
  if(!editorMode||e.button!==0)return;
- const r=renderer.domElement.getBoundingClientRect();editorMouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);editorRay.setFromCamera(editorMouse,camera);
- const hits=editorRay.intersectObjects(editorTargets.filter(o=>o.visible),true);let root=null;
- for(const h of hits){if(h.object.geometry&&h.object.geometry.type==='PlaneGeometry')continue;root=editorRootFor(h.object);if(root&&editorTargets.includes(root))break;root=null;}
- if(!root){editorSelect(null);return;}editorSelect(root);
- if(editorRay.ray.intersectPlane(editorGround,editorHit)){editorOffset.copy(root.position).sub(editorHit);editorDragging=true;}e.preventDefault();
+ const rect=renderer.domElement.getBoundingClientRect();
+ if(document.pointerLockElement===renderer.domElement)editorMouse.set(0,0);
+ else editorMouse.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+ editorRay.setFromCamera(editorMouse,camera);
+ const hits=editorRay.intersectObjects(editorTargets.filter(o=>o.visible),true);
+ let root=null;
+ for(const hit of hits){root=editorRootFor(hit.object);if(root&&editorTargets.includes(root))break;root=null;}
+ if(root)editorSelect(root);else editorSelect(null);
+ if(document.pointerLockElement!==renderer.domElement&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock();
+ e.preventDefault();
 }
-function editorPointerMove(e){
- if(!editorMode||!editorDragging||!editorSelected)return;const r=renderer.domElement.getBoundingClientRect();editorMouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);editorRay.setFromCamera(editorMouse,camera);
- if(editorRay.ray.intersectPlane(editorGround,editorHit)){editorSelected.position.x=editorHit.x+editorOffset.x;editorSelected.position.z=editorHit.z+editorOffset.z;editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();}
-}
-renderer.domElement.addEventListener('pointerdown',editorPointerDown);renderer.domElement.addEventListener('pointermove',editorPointerMove);addEventListener('pointerup',()=>{editorDragging=false;});
-renderer.domElement.addEventListener('wheel',e=>{if(!editorMode)return;e.preventDefault();camera.position.y=clamp(camera.position.y+Math.sign(e.deltaY)*4,28,150);camera.lookAt(0,0,0);},{passive:false});
-addEventListener('keydown',e=>{
- if(!editorMode)return;if(e.code==='Escape'){e.preventDefault();editorExit();return;}if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();editorSave();return;}if(!editorSelected)return;
- const step=e.shiftKey?1:.25;
- if(e.code==='ArrowLeft'||e.code==='KeyA')editorSelected.position.x-=step;else if(e.code==='ArrowRight'||e.code==='KeyD')editorSelected.position.x+=step;
- else if(e.code==='ArrowUp'||e.code==='KeyW')editorSelected.position.z-=step;else if(e.code==='ArrowDown'||e.code==='KeyS')editorSelected.position.z+=step;
- else if(e.code==='KeyQ')editorSelected.rotation.y+=Math.PI/36;else if(e.code==='KeyE')editorSelected.rotation.y-=Math.PI/36;
- else if(e.code==='PageUp')editorSelected.position.y+=step;else if(e.code==='PageDown')editorSelected.position.y-=step;
- else if(e.code==='Delete'){editorSelected.visible=false;editorSelect(null);}else return;
- e.preventDefault();editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();
+renderer.domElement.addEventListener('pointerdown',editorPick);
+document.addEventListener('mousemove',e=>{
+ if(!editorMode||document.pointerLockElement!==renderer.domElement)return;
+ editorYaw-=e.movementX*.0025;editorPitch=clamp(editorPitch-e.movementY*.0025,-1.48,1.48);
+ camera.rotation.set(editorPitch,editorYaw,0,'YXZ');
 });
+function editorUpdateCamera(dt){
+ const forward=new THREE.Vector3(-Math.sin(editorYaw),0,-Math.cos(editorYaw));
+ const right=new THREE.Vector3(Math.cos(editorYaw),0,-Math.sin(editorYaw));
+ const move=new THREE.Vector3();
+ if(editorKeys.KeyW)move.add(forward);if(editorKeys.KeyS)move.sub(forward);
+ if(editorKeys.KeyD)move.add(right);if(editorKeys.KeyA)move.sub(right);
+ if(editorKeys.Space)move.y+=1;if(editorKeys.ControlLeft||editorKeys.ControlRight)move.y-=1;
+ if(move.lengthSq()>0){move.normalize().multiplyScalar(editorSpeed*(editorKeys.ShiftLeft?2.5:1)*dt);camera.position.add(move);}
+ camera.rotation.set(editorPitch,editorYaw,0,'YXZ');
+ if(editorHelper&&editorSelected)editorHelper.update();
+}
+function editorNudge(axis,amount){
+ if(!editorSelected)return;
+ editorSelected.position[axis]+=amount;editorSelected.updateMatrixWorld(true);editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();
+}
+function editorRotate(amount){if(!editorSelected)return;editorSelected.rotation.y+=amount;editorSelected.updateMatrixWorld(true);editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();}
+function editorScale(factor){if(!editorSelected)return;editorSelected.scale.multiplyScalar(factor);editorSelected.updateMatrixWorld(true);editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();}
+renderer.domElement.addEventListener('wheel',e=>{if(!editorMode)return;e.preventDefault();editorSpeed=clamp(editorSpeed+(e.deltaY<0?2:-2),2,50);},{passive:false});
+addEventListener('keydown',e=>{
+ if(!editorMode)return;
+ if(e.code==='Escape'){e.preventDefault();if(document.pointerLockElement===renderer.domElement)document.exitPointerLock();else editorExit();return;}
+ if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){e.preventDefault();editorSave();return;}
+ editorKeys[e.code]=true;
+ if(!editorSelected)return;
+ const step=e.shiftKey?1:.25;
+ if(e.code==='ArrowLeft')editorNudge('x',-step);else if(e.code==='ArrowRight')editorNudge('x',step);
+ else if(e.code==='ArrowUp')editorNudge('z',-step);else if(e.code==='ArrowDown')editorNudge('z',step);
+ else if(e.code==='KeyQ')editorRotate(Math.PI/36);else if(e.code==='KeyE')editorRotate(-Math.PI/36);
+ else if(e.code==='PageUp')editorNudge('y',step);else if(e.code==='PageDown')editorNudge('y',-step);
+ else if(e.code==='Delete'){editorSelected.visible=false;editorSelect(null);}
+});
+addEventListener('keyup',e=>{editorKeys[e.code]=false;});
+addEventListener('blur',()=>{for(const k in editorKeys)editorKeys[k]=false;});
 $('btnEditor').onclick=editorEnter;$('editorSave').onclick=editorSave;$('editorExit').onclick=editorExit;
 $('editorDuplicate').onclick=editorDuplicate;$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;editorSelect(null);}};
-$('editorRestore').onclick=()=>{if(confirm('Apagar as alterações salvas e recarregar o cenário original?')){try{localStorage.removeItem(editorStoreKey);}catch(e){}location.reload();}};
+$('editorRestore').onclick=()=>{if(confirm('Apagar as alterações salvas e recarregar o cenário original?')){try{localStorage.removeItem(editorStoreKey);localStorage.removeItem('duelo-admin-scene-v1');}catch(e){}location.reload();}};
+$('edXm').onclick=()=>editorNudge('x',-1);$('edXp').onclick=()=>editorNudge('x',1);
+$('edYm').onclick=()=>editorNudge('y',-1);$('edYp').onclick=()=>editorNudge('y',1);
+$('edZm').onclick=()=>editorNudge('z',-1);$('edZp').onclick=()=>editorNudge('z',1);
+$('edRotL').onclick=()=>editorRotate(-Math.PI/12);$('edRotR').onclick=()=>editorRotate(Math.PI/12);
+$('edScaleM').onclick=()=>editorScale(.9);$('edScaleP').onclick=()=>editorScale(1.1);
 function updateGate(dt){WORLD.gateY+=(WORLD.gateTarget-WORLD.gateY)*Math.min(1,dt*2.6);WORLD.gateMesh.position.y=WORLD.gateY;WORLD.gateCollider.y0=WORLD.gateY;WORLD.gateCollider.y1=WORLD.gateY+6.35;if(Math.abs(WORLD.gateTarget-WORLD.gateY)<.035&&WORLD.gateTarget===0)WORLD.gateY=0;}
 function updateWorldPrompt(){
  if(!inGame){worldPrompt.style.display='none';return;}
@@ -2179,6 +2268,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 $('pause').addEventListener('click', lock);
 document.addEventListener('mousemove', e => {
+  if(editorMode){if(document.pointerLockElement===renderer.domElement){editorYaw-=e.movementX*.0025;editorPitch=clamp(editorPitch-e.movementY*.0025,-1.48,1.48);camera.rotation.set(editorPitch,editorYaw,0,'YXZ');}return;}
   if (!isLocked) return; swayX += e.movementX; P.yaw -= e.movementX * sens * (ads ? .65 : 1); P.pitch = clamp(P.pitch - e.movementY * sens * (ads ? .65 : 1), -1.5, 1.5);
 });
 document.addEventListener('mousedown', e => {
@@ -2230,7 +2320,7 @@ function frame(now) {
   try {
     const dt = Math.min(.033, (now - last) / 1000); last = now; watchFps(dt); flickerLamps(now); updateGate(dt); updateWorldPrompt();
     if(editorMode){
-      if(editorHelper&&editorSelected)editorHelper.update();
+      editorUpdateCamera(dt);
     } else if (!inGame) {
       // Capa: passeio lento pela arena com o combatente em primeiro plano.
       const a = now * .000035;
