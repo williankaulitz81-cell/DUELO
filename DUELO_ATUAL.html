@@ -1028,13 +1028,36 @@ function buildFirstPersonArms() {
   const arms = new THREE.Group();
   const leftShoulder = new THREE.Vector3(-.39, -.43, .27), leftWrist = new THREE.Vector3(-.12, -.105, -.19);
   const rightShoulder = new THREE.Vector3(.4, -.42, .27), rightWrist = new THREE.Vector3(.085, -.11, .045);
-  arms.add(makeLimb(leftShoulder, leftWrist, .075, sleeveMat));
-  arms.add(makeLimb(rightShoulder, rightWrist, .075, sleeveMat));
-  const cuffL = new THREE.Mesh(new THREE.SphereGeometry(.078, 12, 10), cuffMat); cuffL.position.copy(leftWrist); arms.add(cuffL);
-  const cuffR = new THREE.Mesh(new THREE.SphereGeometry(.078, 12, 10), cuffMat); cuffR.position.copy(rightWrist); arms.add(cuffR);
-  const palmL = new THREE.Mesh(new THREE.BoxGeometry(.115, .085, .14), gloveMat); palmL.position.set(-.105, -.09, -.235); palmL.rotation.x = -.3; arms.add(palmL);
-  const palmR = new THREE.Mesh(new THREE.BoxGeometry(.105, .085, .13), gloveMat); palmR.position.set(.07, -.085, -.015); palmR.rotation.x = -.2; arms.add(palmR);
-  for (const m of arms.children) { m.frustumCulled = false; }
+  // Braços articulados: a mão esquerda pode alcançar o carregador durante a recarga.
+  const leftArm = new THREE.Group(); leftArm.position.copy(leftShoulder); arms.add(leftArm);
+  const leftLocalWrist = leftWrist.clone().sub(leftShoulder);
+  leftArm.add(makeLimb(new THREE.Vector3(), leftLocalWrist, .075, sleeveMat));
+  const cuffL = new THREE.Mesh(new THREE.SphereGeometry(.078, 12, 10), cuffMat); cuffL.position.copy(leftLocalWrist); leftArm.add(cuffL);
+  const handL = new THREE.Group(); handL.position.set(leftLocalWrist.x, leftLocalWrist.y - .015, leftLocalWrist.z - .055); leftArm.add(handL);
+  const palmL = new THREE.Mesh(new THREE.BoxGeometry(.12, .085, .15), gloveMat); palmL.rotation.x = -.28; handL.add(palmL);
+  for (let n = 0; n < 4; n++) {
+    const finger = new THREE.Mesh(new THREE.BoxGeometry(.022, .035, .105), gloveMat);
+    finger.position.set(-.043 + n * .029, -.012, -.105); finger.rotation.x = -.12; handL.add(finger);
+  }
+  const thumbL = new THREE.Mesh(new THREE.BoxGeometry(.035, .04, .075), gloveMat);
+  thumbL.position.set(.082, -.005, -.045); thumbL.rotation.y = -.55; handL.add(thumbL);
+  // A mão direita permanece na empunhadura, com dedos visíveis ao redor do punho.
+  const rightArm = new THREE.Group(); rightArm.position.copy(rightShoulder); arms.add(rightArm);
+  const rightLocalWrist = rightWrist.clone().sub(rightShoulder);
+  rightArm.add(makeLimb(new THREE.Vector3(), rightLocalWrist, .075, sleeveMat));
+  const cuffR = new THREE.Mesh(new THREE.SphereGeometry(.078, 12, 10), cuffMat); cuffR.position.copy(rightLocalWrist); rightArm.add(cuffR);
+  const handR = new THREE.Group(); handR.position.set(rightLocalWrist.x, rightLocalWrist.y - .012, rightLocalWrist.z - .045); rightArm.add(handR);
+  const palmR = new THREE.Mesh(new THREE.BoxGeometry(.11, .085, .135), gloveMat); palmR.rotation.x = -.2; handR.add(palmR);
+  for (let n = 0; n < 4; n++) {
+    const finger = new THREE.Mesh(new THREE.BoxGeometry(.021, .032, .09), gloveMat);
+    finger.position.set(-.039 + n * .026, -.012, -.09); handR.add(finger);
+  }
+  const thumbR = new THREE.Mesh(new THREE.BoxGeometry(.032, .04, .07), gloveMat);
+  thumbR.position.set(-.07, -.005, -.035); thumbR.rotation.y = .55; handR.add(thumbR);
+  arms.userData.leftArm = leftArm;
+  arms.userData.leftRest = leftShoulder.clone();
+  arms.userData.rightArm = rightArm;
+  arms.traverse(m => { m.frustumCulled = false; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   return arms;
 }
 const firstPersonArms = buildFirstPersonArms(); gunRoot.add(firstPersonArms); camera.add(gunRoot);
@@ -1531,22 +1554,41 @@ function placeCamera(dt, mv) {
   const swapDip = swapT > 0 ? Math.sin(Math.PI * (1 - swapT / .3)) : 0;
   gunRoot.visible = P.alive;
   const to = ads ? ADSP[cur] : HIP[cur];
-  gunRoot.position.x += (to.x + bobX * (ads ? .2 : 1) - gunRoot.position.x) * Math.min(1, 16 * dt);
+  const runSwayX = P.sprint ? Math.sin(bob * 2.6) * .035 : 0;
+  gunRoot.position.x += (to.x + bobX * (ads ? .2 : 1) + runSwayX - gunRoot.position.x) * Math.min(1, 16 * dt);
   const reloadP = reloadT > 0 && reloadDuration > 0 ? 1 - reloadT / reloadDuration : 0;
   const rl = reloadT > 0 ? Math.sin(Math.PI * reloadP) : 0;
+  const runPhase = Math.sin(bob * 2.6);
+  const leftArm = firstPersonArms.userData.leftArm;
+  const leftRest = firstPersonArms.userData.leftRest;
+  const handReach = cur === 2 ? .55 : 1;
+  const reachWindow = reloadT > 0 ? Math.sin(Math.PI * clamp((reloadP - .12) / .78, 0, 1)) : 0;
+  // A mão de apoio sai do guarda-mão, alcança o carregador e retorna ao apoio.
+  leftArm.position.set(leftRest.x + reachWindow * .19 * handReach, leftRest.y - reachWindow * .12, leftRest.z + reachWindow * .22);
+  leftArm.rotation.x = -.12 - reachWindow * .42;
+  leftArm.rotation.y = reachWindow * (cur === 2 ? -.18 : .12);
+  leftArm.rotation.z = reachWindow * (cur === 2 ? -.12 : -.28);
   // A arma baixa e inclina durante a recarga; o movimento varia conforme o peso da arma.
   const reloadDip = Math.sin(Math.PI * reloadP);
   const reloadTurn = Math.sin(Math.PI * clamp(reloadP * 1.12, 0, 1));
   const reloadWeight = cur === 2 ? 1.18 : cur === 1 ? .78 : 1;
-  gunRoot.position.y += (to.y + bobY * (ads ? .2 : 1) - swapDip * .28 - (P.sprint ? .05 : 0) - reloadDip * .045 * reloadWeight - gunRoot.position.y) * Math.min(1, 16 * dt);
+  const runBobY = P.sprint ? Math.abs(runPhase) * .035 : 0;
+  gunRoot.position.y += (to.y + bobY * (ads ? .2 : 1) - runBobY - swapDip * .28 - (P.sprint ? .05 : 0) - reloadDip * .045 * reloadWeight - gunRoot.position.y) * Math.min(1, 16 * dt);
   gunRoot.position.z += (to.z + kickZ - gunRoot.position.z) * Math.min(1, 24 * dt);
   // O carregador desce durante a etapa central da animação e retorna ao encaixe.
   const magMotion = reloadP > .22 && reloadP < .62 ? Math.sin(Math.PI * ((reloadP - .22) / .4)) : 0;
   const mag = guns[cur].userData.magazine;
-  if (mag) { mag.position.y = guns[cur].userData.magBase.y - magMotion * .13; mag.rotation.x = magMotion * .22; }
+  if (mag) {
+    const base = guns[cur].userData.magBase;
+    const detachable = cur !== 2;
+    const removed = detachable && reloadP > .37 && reloadP < .76;
+    mag.visible = !removed;
+    mag.position.set(base.x, base.y - magMotion * (detachable ? .2 : .07), base.z + magMotion * (detachable ? .045 : 0));
+    mag.rotation.x = magMotion * (detachable ? .34 : .12);
+  }
   gunRoot.rotation.x = -.45 * rl * reloadWeight + kickZ * 1.2 - weaponKick - (P.sprint ? .1 : 0);
-  gunRoot.rotation.z = lerp(gunRoot.rotation.z, .5 * rl * reloadWeight + weaponRoll + (P.sprint ? .18 : 0), Math.min(1, 12 * dt));
-  gunRoot.rotation.y = lerp(gunRoot.rotation.y, clamp(-swayX * .0012, -.07, .07) + (P.sprint ? -.25 : 0) + reloadTurn * .12, Math.min(1, 10 * dt));
+  gunRoot.rotation.z = lerp(gunRoot.rotation.z, .5 * rl * reloadWeight + weaponRoll + (P.sprint ? .18 + runPhase * .035 : 0), Math.min(1, 12 * dt));
+  gunRoot.rotation.y = lerp(gunRoot.rotation.y, clamp(-swayX * .0012, -.07, .07) + (P.sprint ? -.25 + runPhase * .025 : 0) + reloadTurn * .12, Math.min(1, 10 * dt));
   swayX *= Math.max(0, 1 - 9 * dt);
 }
 function animateCombatant(rig,speed,dt,crouch,alive) {
