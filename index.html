@@ -1092,7 +1092,7 @@ let editorRemoteItems=[];
 let editorRemoteLoading=false;
 const editorRemoteCatalogUrl='./assets/models/catalog.json';
 function editorRemoteLabel(id){
- return String(id||'').replace(/^k-/,'').replace(/-/g,' ').replace(/\\b[a-z]/g,c=>c.toUpperCase());
+ return String(id||'').replace(/^k-/,'').replace(/-/g,' ').replace(/\b[a-z]/g,c=>c.toUpperCase());
 }
 async function editorLoadRemoteCatalog(){
  const status=$('editorRemoteStatus'),list=$('editorRemoteAssetList');
