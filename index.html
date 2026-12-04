@@ -783,9 +783,24 @@ function collides(px, py, pz, r, h) {
   return null;
 }
 function moveBody(B, dt) {
+  const wasGrounded = B.onGround || B.y <= .001;
   B.blocked = false; B.onGround = false;
-  B.x += B.vx * dt; if (collides(B.x, B.y, B.z, B.r, B.h)) { B.x -= B.vx * dt; B.vx = 0; B.blocked = true; }
-  B.z += B.vz * dt; if (collides(B.x, B.y, B.z, B.r, B.h)) { B.z -= B.vz * dt; B.vz = 0; B.blocked = true; }
+  // Pequeno step-up automático: degraus e soleiras ficam caminháveis sem exigir saltos.
+  const stepAxis = (axis, velocity) => {
+    B[axis] += velocity * dt;
+    if (!collides(B.x, B.y, B.z, B.r, B.h)) return;
+    const blockedPos = B[axis];
+    if (wasGrounded) {
+      B.y += .34;
+      if (!collides(B.x, B.y, B.z, B.r, B.h)) return;
+      B.y -= .34;
+    }
+    B[axis] = blockedPos - velocity * dt;
+    B[axis === 'x' ? 'vx' : 'vz'] = 0;
+    B.blocked = true;
+  };
+  stepAxis('x', B.vx);
+  stepAxis('z', B.vz);
   B.y += B.vy * dt;
   const b = collides(B.x, B.y, B.z, B.r, B.h);
   if (b) {
