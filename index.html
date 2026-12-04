@@ -681,9 +681,15 @@ function buildExterior(){
  for(let i=0;i<5;i++){flatPlane(63+i*3.1,-14,2.1,.16,lineMat,.03);flatPlane(63+i*3.1,-23,2.1,.16,lineMat,.03);}
  const bldgMat=new THREE.MeshStandardMaterial({color:0x59666a,roughness:.88,metalness:.12});
  const roofMat2=new THREE.MeshStandardMaterial({color:0x202a2e,roughness:.8,metalness:.35});
+ let extStart=scene.children.length,extBoxStart=BOXES.length;
  addBox(79,-29,18,6,15,bldgMat);addBox(79,-29,18.5,.35,15.5,roofMat2,6);
+ editorMakeAssembly('Edifício externo A',extStart,extBoxStart);
+ extStart=scene.children.length;extBoxStart=BOXES.length;
  addBox(99,25,12,5,16,bldgMat);addBox(99,25,12.5,.35,16.5,roofMat2,5);
+ editorMakeAssembly('Edifício externo B',extStart,extBoxStart);
+ extStart=scene.children.length;extBoxStart=BOXES.length;
  addBox(53,27,9,3.6,10,bldgMat);addBox(53,27,9.4,.3,10.4,roofMat2,3.6);
+ editorMakeAssembly('Edifício externo C',extStart,extBoxStart);
  const glass=new THREE.MeshStandardMaterial({color:0x8dbac5,metalness:.45,roughness:.18,emissive:0x14252b});
  for(const x of [73,79,85]){const win=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,.08),glass);win.position.set(x,-21.8,6.02);scene.add(win);}
  const editorBoothStart=scene.children.length,editorBoothBoxStart=BOXES.length;
@@ -834,8 +840,8 @@ function makeCar(color=0x34434a){
  const interiorLight=new THREE.PointLight(0xffd6a0,22,16,2);interiorLight.position.set(bx,3.9,bz);scene.add(interiorLight);
  // Carro de serviço estacionado no pátio lateral.
  const serviceCar=makeCar(0x58665f);serviceCar.position.set(-47,0,-25);serviceCar.rotation.y=Math.PI/2;scene.add(serviceCar);
- BOXES.push({x0:-49.35,x1:-44.65,y0:0,y1:1.9,z0:-27.35,z1:-22.65});
  editorMakeAssembly('Prédio de manutenção',editorMaintenanceStart,editorMaintenanceBoxStart);
+ BOXES.push({x0:-49.35,x1:-44.65,y0:0,y1:1.9,z0:-27.35,z1:-22.65});
 }
 buildExterior();
 
@@ -943,11 +949,6 @@ function editorPick(e){
  e.preventDefault();
 }
 renderer.domElement.addEventListener('pointerdown',editorPick);
-document.addEventListener('mousemove',e=>{
- if(!editorMode||document.pointerLockElement!==renderer.domElement)return;
- editorYaw-=e.movementX*.0025;editorPitch=clamp(editorPitch-e.movementY*.0025,-1.48,1.48);
- camera.rotation.set(editorPitch,editorYaw,0,'YXZ');
-});
 function editorUpdateCamera(dt){
  const forward=new THREE.Vector3(-Math.sin(editorYaw),0,-Math.cos(editorYaw));
  const right=new THREE.Vector3(Math.cos(editorYaw),0,-Math.sin(editorYaw));
