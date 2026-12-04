@@ -1272,8 +1272,7 @@ function spawnBot() {
   let best = SPAWNS[0], bd = -1; for (const s of SPAWNS) { const d = Math.hypot(s[0] - P.x, s[1] - P.z); if (d > bd) { bd = d; best = s; } }
   Object.assign(E, { x: best[0], y: 0, z: best[1], vx: 0, vy: 0, vz: 0, alive: true, has: true, crouch: false, h: STAND_H });
   bot.hp = mode === 'zombies' ? 90 + zombieWave * 18 : 100; bot.react = 0; bot.burst = 0; bot.pause = 1; bot.losTimer = 0; bot.hasLos = false;
-  enemyMat.color.setHex(mode === 'zombies' ? 0x526b38 : 0x8c3a24); enemyDark.color.setHex(mode === 'zombies' ? 0x242b20 : 0x1a1d1f); enemyVisor.color.setHex(mode === 'zombies' ? 0xb6ff42 : 0xff7a2a);
-  enemyG.children[enemyG.children.length - 1].visible = mode !== 'zombies';
+  enemyRig.rifle.visible = mode !== 'zombies';
 }
 function botTakeDamage(d) {
   if (!E.alive) return; bot.hp -= d;
