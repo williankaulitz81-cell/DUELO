@@ -1100,8 +1100,11 @@ function editorBuildAsset(id){
   const detail=(w,h,d,x,y,z,mat)=>box(w,h,d,x,y,z,mat);
   // Base, paredes térreas divididas para deixar a porta e as janelas realmente abertas.
   solid(12,.22,10,0,.11,0,C2);
-  for(const x of [-4.9,-2.05,2.05,4.9])solid(2.2,3.05,.28,x,1.72,4.86,C);
-  solid(1.9,.62,.28,0,2.94,4.86,C);
+  // Fachada térrea: vão de entrada e duas janelas realmente vazadas.
+  solid(4.225,1.31,.28,-3.8875,.655,4.86,C);solid(4.225,1.31,.28,3.8875,.655,4.86,C);
+  solid(12,.65,.28,0,2.925,4.86,C);
+  for(const x of [-5.155,5.155])solid(1.69,1.29,.28,x,1.955,4.86,C);
+  for(const x of [-1.725,1.725])solid(1.9,1.29,.28,x,1.955,4.86,C);
   solid(12,3.05,.28,0,1.72,-4.86,C);
   solid(.28,3.05,10,-5.86,1.72,0,C);solid(.28,3.05,10,5.86,1.72,0,C);
   // Pilares, molduras, porta frontal e janelas com vidro.
@@ -1121,12 +1124,14 @@ function editorBuildAsset(id){
   detail(1.45,.78,.62,3.9,.72,2.1,wood);detail(1.5,.08,.68,3.9,1.14,2.1,inside);
   // Escada em L simplificada, com degraus separados e colisão por degrau para permitir subir.
   for(let i=0;i<10;i++){const z=2.35-i*.54,y=.33+i*.3;solid(2.05,.3,.58,-3.55,y,z,C2);detail(2.0,.035,.53,-3.55,y+.16,z,trim);}
-  solid(2.25,.18,1.25,-3.55,3.18,-3.0,C2);
+  detail(2.25,.08,1.25,-3.55,3.22,-3.0,trim);
   // Pavimento superior: laje em quatro partes, preservando o vão da escada.
   solid(12,.24,2.0,0,3.35,-3.95,C2);solid(12,.24,2.0,0,3.35,3.95,C2);
   solid(2.0,.24,5.8,5.0,3.35,0,C2);solid(1.0,.24,5.8,-5.5,3.35,0,C2);
   // Paredes do segundo andar, com janelas amplas na fachada.
-  for(const x of [-4.8,-1.5,1.5,4.8])solid(2.4,2.9,.28,x,4.95,4.86,C);
+  // Fachada superior com três vãos de janela e peitoris estruturais.
+  solid(12,.72,.28,0,3.86,4.86,C);solid(12,.62,.28,0,6.09,4.86,C);
+  for(const x of [-5.05,-1.55,1.55,5.05])solid(1.9,1.5,.28,x,4.97,4.86,C);
   solid(12,2.9,.28,0,4.95,-4.86,C);
   solid(.28,2.9,10,-5.86,4.95,0,C);solid(.28,2.9,10,5.86,4.95,0,C);
   for(const x of [-3.1,0,3.1]){
