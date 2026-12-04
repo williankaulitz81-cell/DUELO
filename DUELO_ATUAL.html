@@ -625,6 +625,7 @@ function buildExterior(){
  const bumpMat=new THREE.MeshStandardMaterial({color:0x333b3e,roughness:.82});
  for(let i=0;i<9;i++)addBox(84,-5.05+i*1.26,.22,.10,.72,bumpMat,.035);
  const drainMat=new THREE.MeshStandardMaterial({color:0x252c2f,metalness:.65,roughness:.55});
+ const frameMat=new THREE.MeshStandardMaterial({color:0x263238,metalness:.78,roughness:.42});
  for(const x of [59,91]){const cover=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.055,32),drainMat);cover.position.set(x,.055,5.05);cover.receiveShadow=true;scene.add(cover);for(let k=0;k<12;k++){const slot=new THREE.Mesh(new THREE.BoxGeometry(.07,.018,.82),frameMat);slot.position.set(x,.09,5.05);slot.rotation.y=k*Math.PI/6;scene.add(slot);}}
  const manhole=new THREE.MeshStandardMaterial({color:0x41494b,metalness:.72,roughness:.68});
  for(const [x,z] of [[69,-2.7],[96,2.8]]){const ring=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.07,32),manhole);ring.position.set(x,.06,z);scene.add(ring);const disk=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.075,32),drainMat);disk.position.set(x,.095,z);scene.add(disk);for(let k=0;k<8;k++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.72,.025,.035),frameMat);rib.position.set(x,.14,z);rib.rotation.y=k*Math.PI/4;scene.add(rib);}}
@@ -640,7 +641,6 @@ function buildExterior(){
  for(const x of [73,79,85]){const win=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,.08),glass);win.position.set(x,-21.8,6.02);scene.add(win);}
  const booth=new THREE.Mesh(new THREE.BoxGeometry(4,2.8,4),bldgMat);booth.position.set(45,1.4,-15);booth.castShadow=true;booth.receiveShadow=true;scene.add(booth);BOXES.push({x0:42.9,x1:47.1,y0:0,y1:2.8,z0:-17.1,z1:-12.9});
  const boothGlass=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.1,.08),glass);boothGlass.position.set(45,1.9,-12.94);scene.add(boothGlass);
- const frameMat=new THREE.MeshStandardMaterial({color:0x263238,metalness:.78,roughness:.42});
  for(const z of [-6.15,6.15]){const post=new THREE.Mesh(new THREE.BoxGeometry(.65,7,.65),frameMat);post.position.set(38.45,3.5,z);post.castShadow=true;scene.add(post);}
  const lintel=new THREE.Mesh(new THREE.BoxGeometry(1.1,.65,13.2),frameMat);lintel.position.set(38.45,6.55,0);scene.add(lintel);
  const gateGroup=new THREE.Group();gateGroup.position.set(38.48,0,0);scene.add(gateGroup);
