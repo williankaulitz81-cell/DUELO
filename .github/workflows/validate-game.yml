@@ -13,18 +13,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check inline JavaScript syntax
+      - name: Check JavaScript syntax
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
-            .map(match => match[1]).filter(code => code.trim());
-          if (!scripts.length) throw new Error('No inline JavaScript found');
-          fs.writeFileSync('/tmp/duelo-inline.js', scripts.join('\n'));
-          console.log('Inline scripts found:', scripts.length);
+          const blocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          let classic = 0, modules = 0;
+          for (const block of blocks) {
+            const attrs = block[1], code = block[2];
+            if (/type=["']importmap["']/i.test(attrs) || /\bsrc=/i.test(attrs) || !code.trim()) continue;
+            if (/type=["']module["']/i.test(attrs)) {
+              fs.writeFileSync('/tmp/duelo-module-' + modules++ + '.mjs', code);
+            } else {
+              fs.writeFileSync('/tmp/duelo-classic-' + classic++ + '.cjs', code);
+            }
+          }
+          if (!modules) throw new Error('No game module script found');
+          console.log('Scripts extracted — modules:', modules, 'classic:', classic);
           NODE
-          node --check /tmp/duelo-inline.js
+          for file in /tmp/duelo-classic-*.cjs /tmp/duelo-module-*.mjs; do
+            [ -f "$file" ] || continue
+            node --check "$file"
+          done
       - name: Check essential gameplay systems
         run: |
           node <<'NODE'
