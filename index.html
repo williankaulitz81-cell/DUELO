@@ -649,7 +649,7 @@ function breakGlass(i, local) {
   if (local) netSend({ t: 'g', i });
 }
 function resetGlass() { GLASS.forEach(g => { if (g.broken) { g.broken = false; g.m.visible = true; BOXES.push(g.b); } }); }
-addGlass(0, -8, 6, 2.4, .12); addGlass(0, 8, 6, 2.4, .12);
+// Arena aberta: divisórias de vidro centrais removidas para liberar as linhas de combate.
 const fans = [];
 function industrial() {                               // identidade industrial: setores, equipamentos, luz de emergência
   const solid = (cx, cz, w, h, d) => BOXES.push({ x0: cx - w / 2, x1: cx + w / 2, y0: 0, y1: h, z0: cz - d / 2, z1: cz + d / 2 });
@@ -747,55 +747,65 @@ industrial();
 (function buildUpperEastWing(){
   const deckY = 2.78, deckTop = 3.0, stairCount = 10, stairRise = .3;
   const steel = matMetal, concrete = matConcrete, dark = matDark;
-  // Passarela elevada: piso com colisão real e largura suficiente para combate.
+  // Passarela longitudinal na lateral leste, sem ocupar o centro da arena.
   addBox(22.25,0,4.5,.22,28,steel,deckY);
-  // Escadas norte e sul, com degraus progressivos sólidos (subida por salto).
-  for(let i=0;i<stairCount;i++){
-    const h=(i+1)*stairRise;
-    addBox(22.25,-23.5+i,4.5,h,1.02,steel,0);
-    addBox(22.25,23.5-i,4.5,h,1.02,steel,0);
-    // Faixas antiderrapantes em cada degrau.
-    addDetailBox(22.25,h+.012,-23.5+i,4.1,.025,.72,matAmber);
-    addDetailBox(22.25,h+.012,23.5-i,4.1,.025,.72,matAmber);
-  }
-  // Guarda-corpos contínuos, travessas e montantes metálicos.
+  // Guarda-corpos da passarela.
   for(const x of [20.08,24.42]){
     addBox(x,0,.16,1.02,28,steel,deckTop);
     for(let z=-13;z<=13;z+=2) addDetailBox(x,3.52,z,.12,.88,.12,matTrim);
     addDetailBox(x,3.98,0,.12,.08,28,matTrim);
   }
-  // Corrimãos inclinados e montantes das duas escadas.
+  // Dois conectores curtos levam da passarela até os acessos nos cantos.
+  for(const sign of [-1,1]){
+    const z=sign*14.5;
+    addBox(26.45,z,4.2,.22,3.4,steel,deckY);
+    for(const x of [24.55,28.35]){
+      addDetailBox(x,3.48,z,.10,.82,3.35,matTrim);
+      addDetailBox(x,3.92,z,.10,.08,3.35,matTrim);
+    }
+  }
+  // Escadas agora ficam junto à parede leste, nos cantos norte e sul.
+  const stairX=30.55;
+  for(let i=0;i<stairCount;i++){
+    const h=(i+1)*stairRise;
+    const zN=-23.5+i, zS=23.5-i;
+    addBox(stairX,zN,4.5,h,1.02,steel,0);
+    addBox(stairX,zS,4.5,h,1.02,steel,0);
+    addDetailBox(stairX,h+.012,zN,4.1,.025,.72,matAmber);
+    addDetailBox(stairX,h+.012,zS,4.1,.025,.72,matAmber);
+  }
   for(const sign of [-1,1]){
     const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,10.8),matTrim);
-    rail.position.set(20.12,1.52,sign*19); rail.rotation.x=sign===-1?-.291:.291; scene.add(rail);
-    const rail2=rail.clone(); rail2.position.x=24.38; scene.add(rail2);
+    rail.position.set(28.28,1.52,sign*19); rail.rotation.x=sign===-1?-.291:.291; scene.add(rail);
+    const rail2=rail.clone(); rail2.position.x=32.82; scene.add(rail2);
     for(let i=0;i<stairCount;i++){
       const zN=-23.5+i, zS=23.5-i, h=(i+1)*stairRise+.43;
-      for(const x of [20.12,24.38]){
+      for(const x of [28.28,32.82]){
         addDetailBox(x,h,zN,.10,.86,.10,matTrim);
         addDetailBox(x,h,zS,.10,.86,.10,matTrim);
       }
     }
   }
-  // Pilares e diagonais de sustentação sob a passarela.
+  // Estrutura de apoio sob a passarela e os conectores.
   for(const z of [-11,0,11]){
     addDetailBox(20.4,1.38,z,.22,2.76,.22,steel);
     addDetailBox(24.1,1.38,z,.22,2.76,.22,steel);
     addDetailBox(22.25,.12,z,4.1,.18,.22,dark);
   }
-  // Sala superior de observação, conectada diretamente à passarela.
+  for(const sign of [-1,1]){
+    addDetailBox(26.45,1.38,sign*14.5,.22,2.76,.22,steel);
+    addDetailBox(26.45,.12,sign*14.5,4.0,.18,.22,dark);
+  }
+  // Sala de observação preservada, ligada à passarela pela abertura oeste.
   addBox(30.5,0,12,.22,14,concrete,deckY);
-  // Paredes com entrada oeste de 6 unidades; colisões incluídas.
   addBox(24.65,0,.3,3.3,4.0,steel,deckTop);
   addBox(24.65,-5,.3,3.3,4.0,steel,deckTop);
   addBox(24.65,5,.3,3.3,4.0,steel,deckTop);
   addBox(30.5,-6.85,12,3.3,.3,steel,deckTop);
   addBox(30.5,6.85,12,3.3,.3,steel,deckTop);
   addBox(36.35,0,.3,3.3,14,steel,deckTop);
-  // Cobertura visual, deixando o interior legível e sem bloquear o jogador.
   const cap=new THREE.Mesh(new THREE.BoxGeometry(12,.18,14),new THREE.MeshStandardMaterial({color:0x11191d,roughness:.82,metalness:.3,side:THREE.DoubleSide}));
   cap.position.set(30.5,6.42,0);scene.add(cap);
-  // Janelas blindadas, molduras, consoles e painéis de monitoramento.
   addDetailBox(36.18,5.25,0,.08,1.45,8,matWhiteGlow);
   addDetailBox(30.5,3.12,-6.55,8,.08,.08,matTrim);
   addDetailBox(30.5,3.12,6.55,8,.08,.08,matTrim);
@@ -808,11 +818,10 @@ industrial();
     addDetailBox(25.2,5.9,z,.18,.12,1.0,matAmber);
     addDetailBox(35.7,5.9,z,.18,.12,1.0,matAmber);
   }
-  // Painel técnico recuado no fundo da sala.
   addDetailBox(35.95,4.25,0,.06,1.8,2.2,dark);
   addDetailBox(35.88,4.25,0,.05,1.25,1.55,matTrim);
   addDetailBox(22.25,3.015,0,2.8,.025,.18,matAmber);
-})();
+})();;
 
 /* ---------- passe de acabamento 2: ventilação, fixadores e sinalização ---------- */
 // Peças decorativas instanciadas: aumentam a leitura de escala sem criar novas colisões.
@@ -1045,71 +1054,69 @@ function mkFlash(size) {
   g.add(a, b); g.visible = false; return g;
 }
 const part = (geo, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; return m; };
+function softPart(w,h,d,mat,x,y,z,rx=0){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),mat);
+  m.scale.set(w/2,h/2,d/2); m.position.set(x,y,z); m.rotation.x=rx; return m;
+}
 function buildGun(kind) {
   const g = new THREE.Group();
   if (kind === 2) {
-    g.add(part(new THREE.BoxGeometry(.06, .08, .45), gunMatBody, 0, 0, -.1));
-    g.add(part(new THREE.CylinderGeometry(.022, .022, .5, 8), gunMatDark, 0, .012, -.5, Math.PI / 2));
-    g.add(part(new THREE.BoxGeometry(.075, .05, .17), gunMatDark, 0, -.045, -.38));
-    const pump = part(new THREE.BoxGeometry(.05, .09, .25), gunMatBody, 0, -.01, .25); g.add(pump); g.userData.actionPart = pump;
-    g.add(part(new THREE.BoxGeometry(.08, .08, .28), gunMatGlove, -.01, -.09, .2, .35));
-    g.userData.muzzle = new THREE.Vector3(0, .012, -.76);
+    g.add(softPart(.105,.105,.48,gunMatBody,0,0,-.1));
+    g.add(part(new THREE.CylinderGeometry(.022,.022,.5,12),gunMatDark,0,.012,-.5,Math.PI/2));
+    g.add(softPart(.09,.07,.19,gunMatDark,0,-.045,-.38));
+    const pump=softPart(.095,.12,.25,gunMatBody,0,-.01,.25);g.add(pump);g.userData.actionPart=pump;
+    g.add(softPart(.10,.11,.29,gunMatGlove,-.01,-.09,.2,.35));
+    g.userData.muzzle=new THREE.Vector3(0,.012,-.76);
   } else if (kind === 0) {
-    g.add(part(new THREE.BoxGeometry(.06, .095, .5), gunMatBody, 0, 0, -.12));
-    const bolt = part(new THREE.BoxGeometry(.05, .06, .24), gunMatDark, 0, .005, -.46); g.add(bolt); g.userData.actionPart = bolt;
-    const barrel = part(new THREE.CylinderGeometry(.014, .014, .3, 8), gunMatDark, 0, .012, -.66, Math.PI / 2); g.add(barrel);
-    g.add(part(new THREE.BoxGeometry(.05, .085, .2), gunMatBody, 0, -.015, .22));
-    g.add(part(new THREE.BoxGeometry(.04, .13, .07), gunMatDark, 0, -.1, -.06, .2));
-    g.add(part(new THREE.BoxGeometry(.03, .04, .12), gunMatDark, 0, .07, -.1));
-    g.add(part(new THREE.BoxGeometry(.075, .075, .3), gunMatGlove, -.01, -.085, .22, .35));
-    g.userData.muzzle = new THREE.Vector3(0, .012, -.84);
+    g.add(softPart(.105,.13,.53,gunMatBody,0,0,-.12));
+    const bolt=softPart(.075,.075,.24,gunMatDark,0,.005,-.46);g.add(bolt);g.userData.actionPart=bolt;
+    g.add(part(new THREE.CylinderGeometry(.014,.014,.3,12),gunMatDark,0,.012,-.66,Math.PI/2));
+    g.add(softPart(.095,.12,.22,gunMatBody,0,-.015,.22));
+    g.add(softPart(.075,.17,.09,gunMatDark,0,-.1,-.06,.2));
+    g.add(softPart(.065,.06,.14,gunMatDark,0,.07,-.1));
+    g.add(softPart(.105,.095,.31,gunMatGlove,-.01,-.085,.22,.35));
+    g.userData.muzzle=new THREE.Vector3(0,.012,-.84);
   } else {
-    g.add(part(new THREE.BoxGeometry(.05, .06, .24), gunMatBody, 0, 0, -.08));
-    g.add(part(new THREE.BoxGeometry(.04, .045, .06), gunMatDark, 0, .045, -.17));
-    g.add(part(new THREE.BoxGeometry(.045, .13, .06), gunMatDark, 0, -.09, .02, -.2));
-    g.add(part(new THREE.CylinderGeometry(.012, .012, .08, 8), gunMatDark, 0, .005, -.23, Math.PI / 2));
-    g.add(part(new THREE.BoxGeometry(.075, .08, .25), gunMatGlove, -.005, -.09, .14, .5));
-    g.userData.muzzle = new THREE.Vector3(0, .005, -.29);
+    g.add(softPart(.09,.085,.27,gunMatBody,0,0,-.08));
+    g.add(softPart(.075,.065,.075,gunMatDark,0,.045,-.17));
+    g.add(softPart(.075,.18,.075,gunMatDark,0,-.09,.02,-.2));
+    g.add(part(new THREE.CylinderGeometry(.012,.012,.08,10),gunMatDark,0,.005,-.23,Math.PI/2));
+    g.add(softPart(.105,.10,.27,gunMatGlove,-.005,-.09,.14,.5));
+    g.userData.muzzle=new THREE.Vector3(0,.005,-.29);
   }
-  // Peças secundárias para dar leitura de arma montada, sem depender de texturas externas.
-  if (kind === 0) {
-    // Guarda-mão, trilhos laterais e conjunto de mira do rifle.
-    g.add(part(new THREE.BoxGeometry(.105, .075, .29), gunMatBody, 0, -.005, -.39));
-    g.add(part(new THREE.BoxGeometry(.012, .018, .34), gunMatDark, .058, .005, -.36));
-    g.add(part(new THREE.BoxGeometry(.012, .018, .34), gunMatDark, -.058, .005, -.36));
-    const optic = part(new THREE.CylinderGeometry(.035, .035, .105, 12), gunMatDark, 0, .105, -.17, Math.PI / 2); g.add(optic);
-    g.add(part(new THREE.CylinderGeometry(.023, .023, .012, 12), gunMatGlove, 0, .105, -.225, Math.PI / 2));
-    g.add(part(new THREE.BoxGeometry(.045, .055, .035), gunMatDark, 0, .075, -.58));
-  } else if (kind === 1) {
-    // Ranhuras e mira traseira da pistola.
-    for (let n = 0; n < 4; n++) g.add(part(new THREE.BoxGeometry(.006, .025, .012), gunMatDark, .026, .012, -.145 + n * .035));
-    g.add(part(new THREE.BoxGeometry(.05, .018, .035), gunMatDark, 0, .067, -.2));
+  if(kind===0){
+    g.add(softPart(.13,.09,.31,gunMatBody,0,-.005,-.39));
+    g.add(part(new THREE.CylinderGeometry(.009,.009,.34,8),gunMatDark,.058,.005,-.36,Math.PI/2));
+    g.add(part(new THREE.CylinderGeometry(.009,.009,.34,8),gunMatDark,-.058,.005,-.36,Math.PI/2));
+    g.add(part(new THREE.CylinderGeometry(.035,.035,.105,14),gunMatDark,0,.105,-.17,Math.PI/2));
+    g.add(part(new THREE.CylinderGeometry(.023,.023,.012,14),gunMatGlove,0,.105,-.225,Math.PI/2));
+    g.add(softPart(.07,.075,.045,gunMatDark,0,.075,-.58));
+  } else if(kind===1){
+    for(let n=0;n<4;n++)g.add(softPart(.012,.028,.016,gunMatDark,.026,.012,-.145+n*.035));
+    g.add(softPart(.075,.035,.045,gunMatDark,0,.067,-.2));
   } else {
-    // Tubo do carregador e anel de proteção da boca da escopeta.
-    g.add(part(new THREE.CylinderGeometry(.018, .018, .39, 10), gunMatDark, .045, -.055, -.48, Math.PI / 2));
-    g.add(part(new THREE.CylinderGeometry(.027, .027, .025, 12), gunMatGlove, 0, .012, -.735, Math.PI / 2));
+    g.add(part(new THREE.CylinderGeometry(.018,.018,.39,12),gunMatDark,.045,-.055,-.48,Math.PI/2));
+    g.add(part(new THREE.CylinderGeometry(.027,.027,.025,14),gunMatGlove,0,.012,-.735,Math.PI/2));
   }
-  // Detalhes de silhueta: trilho superior, mira e conjunto frontal.
-  if (kind === 0) {
-    g.add(part(new THREE.BoxGeometry(.045, .018, .34), gunMatDark, 0, .061, -.22));
-    g.add(part(new THREE.BoxGeometry(.018, .045, .025), gunMatBody, 0, .09, -.39));
-    g.add(part(new THREE.BoxGeometry(.018, .035, .025), gunMatBody, 0, .085, .015));
-    g.add(part(new THREE.BoxGeometry(.055, .13, .16), gunMatDark, 0, -.105, .16));
-  } else if (kind === 1) {
-    const slide = part(new THREE.BoxGeometry(.035, .014, .2), gunMatDark, 0, .047, -.12); g.add(slide); g.userData.actionPart = slide;
-    g.add(part(new THREE.BoxGeometry(.014, .025, .02), gunMatBody, 0, .065, -.23));
-  } else {
-    g.add(part(new THREE.BoxGeometry(.025, .025, .32), gunMatDark, 0, .052, -.24));
-    g.add(part(new THREE.BoxGeometry(.018, .035, .025), gunMatBody, 0, .07, -.4));
+  if(kind===0){
+    g.add(softPart(.075,.035,.35,gunMatDark,0,.061,-.22));
+    g.add(softPart(.035,.075,.035,gunMatBody,0,.09,-.39));
+    g.add(softPart(.035,.06,.035,gunMatBody,0,.085,.015));
+    g.add(softPart(.09,.16,.18,gunMatDark,0,-.105,.16));
+  }else if(kind===1){
+    const slide=softPart(.075,.04,.21,gunMatDark,0,.047,-.12);g.add(slide);g.userData.actionPart=slide;
+    g.add(softPart(.025,.04,.025,gunMatBody,0,.065,-.23));
+  }else{
+    g.add(softPart(.04,.04,.34,gunMatDark,0,.052,-.24));
+    g.add(softPart(.03,.05,.03,gunMatBody,0,.07,-.4));
   }
-  const magSize = kind === 0 ? [.055, .15, .105] : kind === 1 ? [.035, .105, .065] : [.04, .12, .08];
-  const magPos = kind === 0 ? [0, -.105, .13] : kind === 1 ? [0, -.09, .105] : [0, -.075, .11];
-  const magazine = part(new THREE.BoxGeometry(...magSize), gunMatDark, ...magPos);
-  g.add(magazine); g.userData.magazine = magazine; g.userData.magBase = magazine.position.clone();
-  if (g.userData.actionPart) { g.userData.actionBase = g.userData.actionPart.position.clone(); g.userData.actionDuration = kind === 2 ? .24 : kind === 1 ? .105 : .075; g.userData.actionTravel = kind === 2 ? -.12 : .065; g.userData.actionT = 0; }
-  const fl = mkFlash(kind === 2 ? .5 : kind === 0 ? .34 : .26); fl.position.copy(g.userData.muzzle); g.add(fl); g.userData.flash = fl;
-  g.traverse(o => { o.frustumCulled = false; });
-  g.visible = false; return g;
+  const magSize=kind===0?[.075,.17,.12]:kind===1?[.055,.12,.075]:[.06,.14,.09];
+  const magPos=kind===0?[0,-.105,.13]:kind===1?[0,-.09,.105]:[0,-.075,.11];
+  const magazine=softPart(...magSize,gunMatDark,...magPos);
+  g.add(magazine);g.userData.magazine=magazine;g.userData.magBase=magazine.position.clone();
+  if(g.userData.actionPart){g.userData.actionBase=g.userData.actionPart.position.clone();g.userData.actionDuration=kind===2?.24:kind===1?.105:.075;g.userData.actionTravel=kind===2?-.12:.065;g.userData.actionT=0;}
+  const fl=mkFlash(kind===2?.5:kind===0?.34:.26);fl.position.copy(g.userData.muzzle);g.add(fl);g.userData.flash=fl;
+  g.traverse(o=>{o.frustumCulled=false;});g.visible=false;return g;
 }
 const guns = [buildGun(0), buildGun(1), buildGun(2)];
 const gunRoot = new THREE.Group(); gunRoot.add(guns[0], guns[1], guns[2]);
@@ -1220,47 +1227,61 @@ const avatarMats = {
 function buildCombatant(showHead=true,showArms=true) {
  const root=new THREE.Group();
  const make=(p,g,mat,x,y,z)=>{const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m;};
+ const oval=(p,mat,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0)=>{
+  const m=make(p,new THREE.SphereGeometry(1,18,14),mat,x,y,z);
+  m.scale.set(sx,sy,sz);m.rotation.set(rx,ry,rz);return m;
+ };
+ const limb=(p,mat,x,y,z,sx,sy,sz,rx=0)=>oval(p,mat,x,y,z,sx,sy,sz,rx);
  const torso=new THREE.Group();torso.position.y=.98;root.add(torso);
- make(torso,new THREE.BoxGeometry(.56,.64,.32),avatarMats.fabric,0,0,0);
- make(torso,new THREE.BoxGeometry(.62,.48,.37),avatarMats.armor,0,.015,-.025);
- make(torso,new THREE.BoxGeometry(.22,.52,.035),avatarMats.dark,0,.015,-.218);
- make(torso,new THREE.BoxGeometry(.64,.09,.38),avatarMats.dark,0,-.27,0);
+ // Colete sobre o tronco: volumes sobrepostos arredondados em vez de caixas rígidas.
+ oval(torso,avatarMats.fabric,0,0,0,.30,.34,.19);
+ oval(torso,avatarMats.armor,0,.015,-.035,.32,.25,.205);
+ oval(torso,avatarMats.dark,0,.015,-.205,.115,.255,.035);
+ oval(torso,avatarMats.dark,0,-.275,0,.31,.055,.19);
  for(const side of [-1,1]){
-  make(torso,new THREE.BoxGeometry(.13,.2,.12),avatarMats.dark,side*.2,-.08,-.22);
-  make(torso,new THREE.BoxGeometry(.09,.14,.08),avatarMats.metal,side*.22,.17,-.22);
-  make(torso,new THREE.BoxGeometry(.13,.17,.15),avatarMats.fabric2,side*.34,.22,0);
+  oval(torso,avatarMats.dark,side*.205,-.08,-.19,.085,.12,.055);
+  oval(torso,avatarMats.metal,side*.22,.17,-.19,.055,.075,.045);
+  oval(torso,avatarMats.fabric2,side*.34,.20,0,.095,.13,.105);
+  // Bolsos do colete e placas laterais.
+  oval(torso,avatarMats.dark,side*.16,-.07,-.215,.105,.105,.035);
+  oval(torso,avatarMats.metal,side*.16,-.07,-.247,.045,.018,.012);
  }
- make(torso,new THREE.BoxGeometry(.36,.42,.18),avatarMats.dark,0,.1,.22);
+ oval(torso,avatarMats.dark,0,.10,.19,.20,.21,.075);
  const head=new THREE.Group();head.position.set(0,1.55,0);root.add(head);
- make(head,new THREE.SphereGeometry(.18,14,12),avatarMats.skin,0,0,0);
- make(head,new THREE.SphereGeometry(.205,14,10),avatarMats.dark,0,.065,.015);
- make(head,new THREE.BoxGeometry(.31,.105,.27),avatarMats.fabric2,0,.16,-.005);
- make(head,new THREE.BoxGeometry(.29,.075,.035),avatarMats.visor,0,.015,-.177);
- make(head,new THREE.BoxGeometry(.17,.025,.018),avatarMats.lens,0,.018,-.198);
+ // Capacete e viseira com contorno curvo.
+ oval(head,avatarMats.skin,0,-.015,0,.145,.17,.14);
+ oval(head,avatarMats.dark,0,.055,.005,.17,.19,.16);
+ oval(head,avatarMats.fabric2,0,.17,-.005,.175,.055,.155);
+ oval(head,avatarMats.visor,0,.012,-.132,.15,.045,.025);
+ oval(head,avatarMats.lens,0,.012,-.155,.085,.012,.009);
  head.visible=showHead;
  const legs=[];
  for(const side of [-1,1]){
   const leg=new THREE.Group();leg.position.set(side*.16,.72,0);root.add(leg);
-  make(leg,new THREE.BoxGeometry(.21,.43,.23),avatarMats.fabric,0,-.22,0);
-  make(leg,new THREE.BoxGeometry(.225,.13,.245),avatarMats.dark,0,-.43,-.015);
-  make(leg,new THREE.BoxGeometry(.18,.39,.2),avatarMats.fabric2,0,-.67,.015);
-  make(leg,new THREE.BoxGeometry(.2,.12,.31),avatarMats.dark,0,-.87,-.055);
+  limb(leg,avatarMats.fabric,0,-.20,0,.105,.245,.115);
+  oval(leg,avatarMats.dark,0,-.405,-.005,.112,.075,.12);
+  limb(leg,avatarMats.fabric2,0,-.64,.012,.09,.205,.10);
+  oval(leg,avatarMats.dark,0,-.855,-.045,.115,.07,.17);
+  oval(leg,avatarMats.metal,0,-.875,-.075,.085,.025,.12);
   legs.push(leg);
  }
  const arms=[];
  for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.35,1.27,-.015);torso.add(arm);
-  make(arm,new THREE.BoxGeometry(.17,.38,.2),avatarMats.fabric2,side*.025,-.19,-.015);
-  make(arm,new THREE.BoxGeometry(.19,.13,.21),avatarMats.armor,side*.025,-.39,-.025);
-  make(arm,new THREE.BoxGeometry(.145,.34,.17),avatarMats.fabric,side*.015,-.58,-.09);
-  make(arm,new THREE.SphereGeometry(.095,10,8),avatarMats.dark,side*.015,-.77,-.16);
+  limb(arm,avatarMats.fabric2,side*.015,-.18,-.015,.09,.205,.105);
+  oval(arm,avatarMats.armor,side*.015,-.37,-.035,.105,.075,.11);
+  limb(arm,avatarMats.fabric,side*.012,-.57,-.085,.075,.19,.085);
+  oval(arm,avatarMats.dark,side*.012,-.755,-.13,.075,.065,.08);
+  oval(arm,avatarMats.dark,side*.012,-.79,-.17,.07,.055,.06);
   arms.push(arm);
  }
  const rifle=new THREE.Group();rifle.position.set(.11,.38,-.36);torso.add(rifle);
- make(rifle,new THREE.BoxGeometry(.12,.13,.55),avatarMats.dark,0,0,-.12);
- make(rifle,new THREE.BoxGeometry(.075,.075,.38),avatarMats.metal,0,.065,-.2);
- make(rifle,new THREE.BoxGeometry(.09,.2,.12),avatarMats.fabric,0,-.13,-.02);
- make(rifle,new THREE.CylinderGeometry(.025,.025,.28,8),avatarMats.dark,0,.025,-.48).rotation.x=Math.PI/2;
+ oval(rifle,avatarMats.dark,0,0,-.12,.07,.07,.28);
+ oval(rifle,avatarMats.metal,0,.035,-.22,.045,.04,.20);
+ oval(rifle,avatarMats.fabric,0,-.10,-.015,.05,.12,.065);
+ const barrel=make(rifle,new THREE.CylinderGeometry(.018,.018,.32,12),avatarMats.dark,0,.02,-.46);
+ barrel.rotation.x=Math.PI/2;
+ oval(rifle,avatarMats.dark,0,-.10,-.22,.035,.06,.09);
  rifle.visible=showArms;arms.forEach(a=>a.visible=showArms);
  return {root,legs,arms,head,torso,rifle};
 }
