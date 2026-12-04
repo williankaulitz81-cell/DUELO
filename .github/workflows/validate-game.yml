@@ -1,0 +1,37 @@
+name: Validate DUELO
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1]).filter(code => code.trim());
+          if (!scripts.length) throw new Error('No inline JavaScript found');
+          fs.writeFileSync('/tmp/duelo-inline.js', scripts.join('\\n'));
+          console.log('Inline scripts found:', scripts.length);
+          NODE
+          node --check /tmp/duelo-inline.js
+      - name: Check essential gameplay systems
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const required = ['function shoot()', 'function startReload()', 'function placeCamera()', 'function traceShot(', 'reserveAmmo[cur] -= loaded', 'buildFirstPersonArms'];
+          const missing = required.filter(token => !html.includes(token));
+          if (missing.length) throw new Error('Missing systems: ' + missing.join(', '));
+          console.log('Gameplay systems present:', required.length);
+          NODE
