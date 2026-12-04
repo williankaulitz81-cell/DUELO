@@ -797,6 +797,10 @@ function buildGun(kind) {
     g.add(part(new THREE.BoxGeometry(.025, .025, .32), gunMatDark, 0, .052, -.24));
     g.add(part(new THREE.BoxGeometry(.018, .035, .025), gunMatBody, 0, .07, -.4));
   }
+  const magSize = kind === 0 ? [.055, .15, .105] : kind === 1 ? [.035, .105, .065] : [.04, .12, .08];
+  const magPos = kind === 0 ? [0, -.105, .13] : kind === 1 ? [0, -.09, .105] : [0, -.075, .11];
+  const magazine = part(new THREE.BoxGeometry(...magSize), gunMatDark, ...magPos);
+  g.add(magazine); g.userData.magazine = magazine; g.userData.magBase = magazine.position.clone();
   const fl = mkFlash(kind === 2 ? .5 : kind === 0 ? .34 : .26); fl.position.copy(g.userData.muzzle); g.add(fl); g.userData.flash = fl;
   g.traverse(o => { o.frustumCulled = false; });
   g.visible = false; return g;
@@ -837,7 +841,7 @@ const keys = {};
 let isLocked = false, mouseDown = false, ads = false, triggerReleased = true;
 const RESERVE_START = [90, 36, 18], RESERVE_CAP = [120, 60, 24], KILL_AMMO = [15, 6, 3];
 let cur = 0, ammo = WEAPONS.map(w => w.mag), reserveAmmo = RESERVE_START.slice(), reloadT = 0, shotT = 0;
-let eyeCur = STAND_H - .12, bob = 0, recoilPitch = 0, recoilYaw = 0, kickZ = 0, flashT = 0, deathRoll = 0;
+let eyeCur = STAND_H - .12, bob = 0, recoilPitch = 0, recoilYaw = 0, kickZ = 0, weaponKick = 0, weaponRoll = 0, flashT = 0, deathRoll = 0;
 let sens = 0.0004 + 5 * 0.00032;
 let respawnT = 0, vig = 0, hitT = 0, centerT = 0;
 let sMe = 0, sEn = 0, matchOver = false;
@@ -1100,6 +1104,8 @@ function shoot() {
   sfxShot(cur, 1);
   guns[cur].userData.flash.visible = true; guns[cur].userData.flash.rotation.z = rnd(0, 6.28); flashT = .05; muzzleLight.intensity = 5;
   kickZ = Math.min(kickZ + (w.pellets ? .085 : .04), .12);
+  weaponKick = Math.min(weaponKick + w.kick * (w.pellets ? 5.5 : 3.5), w.pellets ? .28 : .18);
+  weaponRoll += rnd(-.025, .025) * (w.pellets ? 1.5 : 1);
   recoilPitch += w.kick * (ads ? .6 : 1);
   recoilYaw += rnd(-1, 1) * w.drift;
   netSend({ t: 'f', w: cur, o: [r2(mz.x), r2(mz.y), r2(mz.z)], e: [r2(firstEnd.x), r2(firstEnd.y), r2(firstEnd.z)] });
@@ -1224,6 +1230,7 @@ function placeCamera(dt, mv) {
   const bobY = P.alive ? Math.sin(bob * 2) * .022 * Math.min(1, mv / 5) : 0, bobX = P.alive ? Math.cos(bob) * .012 * Math.min(1, mv / 5) : 0;
   recoilPitch = Math.max(0, recoilPitch - (recoilPitch * 7 + .01) * dt);
   recoilYaw *= Math.exp(-9 * dt);
+  weaponKick *= Math.exp(-15 * dt); weaponRoll *= Math.exp(-17 * dt);
   kickZ = Math.max(0, kickZ - dt * .5);
   camera.position.set(P.x, P.y + eyeCur + bobY, P.z);
   camera.rotation.set(P.pitch + recoilPitch, P.yaw + recoilYaw, deathRoll, 'YXZ');
@@ -1233,17 +1240,20 @@ function placeCamera(dt, mv) {
   gunRoot.visible = P.alive;
   const to = ads ? ADSP[cur] : HIP[cur];
   gunRoot.position.x += (to.x + bobX * (ads ? .2 : 1) - gunRoot.position.x) * Math.min(1, 16 * dt);
-  gunRoot.position.y += (to.y + bobY * (ads ? .2 : 1) - swapDip * .28 - (P.sprint ? .05 : 0) - gunRoot.position.y) * Math.min(1, 16 * dt);
-  gunRoot.position.z += (to.z + kickZ - gunRoot.position.z) * Math.min(1, 24 * dt);
   const rl = reloadT > 0 ? Math.sin(Math.PI * (1 - reloadT / WEAPONS[cur].reload)) : 0;
   // A arma baixa e inclina durante a recarga; o movimento varia conforme o peso da arma.
   const reloadP = reloadT > 0 ? 1 - reloadT / WEAPONS[cur].reload : 0;
   const reloadDip = Math.sin(Math.PI * reloadP);
   const reloadTurn = Math.sin(Math.PI * clamp(reloadP * 1.12, 0, 1));
   const reloadWeight = cur === 2 ? 1.18 : cur === 1 ? .78 : 1;
-  gunRoot.position.y -= reloadDip * .045 * reloadWeight;
-  gunRoot.rotation.x = -.45 * rl * reloadWeight + kickZ * 1.2 - (P.sprint ? .1 : 0);
-  gunRoot.rotation.z = lerp(gunRoot.rotation.z, .5 * rl * reloadWeight + (P.sprint ? .18 : 0), Math.min(1, 12 * dt));
+  gunRoot.position.y += (to.y + bobY * (ads ? .2 : 1) - swapDip * .28 - (P.sprint ? .05 : 0) - reloadDip * .045 * reloadWeight - gunRoot.position.y) * Math.min(1, 16 * dt);
+  gunRoot.position.z += (to.z + kickZ - gunRoot.position.z) * Math.min(1, 24 * dt);
+  // O carregador desce durante a etapa central da animação e retorna ao encaixe.
+  const magMotion = reloadP > .22 && reloadP < .62 ? Math.sin(Math.PI * ((reloadP - .22) / .4)) : 0;
+  const mag = guns[cur].userData.magazine;
+  if (mag) { mag.position.y = guns[cur].userData.magBase.y - magMotion * .13; mag.rotation.x = magMotion * .22; }
+  gunRoot.rotation.x = -.45 * rl * reloadWeight + kickZ * 1.2 - weaponKick - (P.sprint ? .1 : 0);
+  gunRoot.rotation.z = lerp(gunRoot.rotation.z, .5 * rl * reloadWeight + weaponRoll + (P.sprint ? .18 : 0), Math.min(1, 12 * dt));
   gunRoot.rotation.y = lerp(gunRoot.rotation.y, clamp(-swayX * .0012, -.07, .07) + (P.sprint ? -.25 : 0) + reloadTurn * .12, Math.min(1, 10 * dt));
   swayX *= Math.max(0, 1 - 9 * dt);
 }
