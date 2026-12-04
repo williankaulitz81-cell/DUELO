@@ -733,7 +733,20 @@ const sfxHead = () => { tone(2100, .07, 'square', .08); };
 const sfxHurt = () => tone(180, .16, 'sawtooth', .16, 80);
 const sfxKill = () => { tone(660, .09, 'triangle', .15); setTimeout(() => tone(990, .14, 'triangle', .15), 90); };
 const sfxClick = () => tone(900, .03, 'square', .05);
-const sfxReload = () => { sfxClick(); setTimeout(() => tone(520, .05, 'square', .06), 520); setTimeout(sfxClick, 1000); };
+const sfxReload = () => {
+  sfxClick();
+  if (cur === 2) {
+    // Cartuchos da escopeta: dois cliques curtos por etapa de inserção.
+    setTimeout(() => tone(330, .045, 'square', .05, 250), 140);
+    setTimeout(() => tone(520, .04, 'triangle', .045), 310);
+  } else if (cur === 1) {
+    setTimeout(() => tone(720, .045, 'square', .055), 280);
+    setTimeout(sfxClick, 650);
+  } else {
+    setTimeout(() => tone(520, .05, 'square', .06), 420);
+    setTimeout(sfxClick, 880);
+  }
+};
 
 /* ---------- armas ---------- */
 const WEAPONS = [
