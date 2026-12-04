@@ -1,0 +1,137 @@
+name: Import DUELO free 3D assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-free-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: duelo-free-assets-import
+  cancel-in-progress: false
+
+jobs:
+  import-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout DUELO
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download selected CC0 models and previews
+        run: |
+          python3 <<'PY'
+          import json, os, pathlib, urllib.request, urllib.error
+
+          root = pathlib.Path(".")
+          catalog_path = root / "assets/models/catalog.json"
+          data = json.loads(catalog_path.read_text(encoding="utf-8"))
+          base = root / "assets/models/library"
+          base.mkdir(parents=True, exist_ok=True)
+
+          MAX_MODEL = 20 * 1024 * 1024
+          MAX_PREVIEW = 2 * 1024 * 1024
+          MAX_MODELS_TOTAL = 180 * 1024 * 1024
+          MAX_PREVIEWS_TOTAL = 60 * 1024 * 1024
+          model_total = 0
+          preview_total = 0
+          downloaded_models = 0
+          downloaded_previews = 0
+          failures = []
+
+          def fetch(url, target, limit):
+              req = urllib.request.Request(url, headers={"User-Agent": "DUELO-Asset-Importer/1.0"})
+              target.parent.mkdir(parents=True, exist_ok=True)
+              tmp = target.with_suffix(target.suffix + ".part")
+              size = 0
+              try:
+                  with urllib.request.urlopen(req, timeout=45) as response, open(tmp, "wb") as out:
+                      while True:
+                          chunk = response.read(1024 * 256)
+                          if not chunk:
+                              break
+                          size += len(chunk)
+                          if size > limit:
+                              raise ValueError(f"file exceeds {limit} bytes")
+                          out.write(chunk)
+                  if size == 0:
+                      raise ValueError("empty file")
+                  if target.suffix == ".glb":
+                      with open(tmp, "rb") as f:
+                          if f.read(4) != b"glTF":
+                              raise ValueError("not a valid GLB header")
+                  os.replace(tmp, target)
+                  return size
+              except Exception:
+                  try: tmp.unlink()
+                  except FileNotFoundError: pass
+                  raise
+
+          for category, items in data.get("assets", {}).items():
+              for item in items:
+                  asset_id = item.get("id", "asset")
+                  original_model = item.get("model", "")
+                  if original_model and model_total < MAX_MODELS_TOTAL:
+                      target = base / category / (asset_id + ".glb")
+                      try:
+                          size = fetch(original_model, target, min(MAX_MODEL, MAX_MODELS_TOTAL - model_total))
+                          item["sourceModel"] = original_model
+                          item["model"] = "./assets/models/library/" + category + "/" + asset_id + ".glb"
+                          model_total += size
+                          downloaded_models += 1
+                      except Exception as exc:
+                          failures.append(f"{asset_id} model: {exc}")
+
+                  original_preview = item.get("preview", "")
+                  if original_preview and preview_total < MAX_PREVIEWS_TOTAL:
+                      target = base / "previews" / category / (asset_id + ".png")
+                      try:
+                          size = fetch(original_preview, target, min(MAX_PREVIEW, MAX_PREVIEWS_TOTAL - preview_total))
+                          item["sourcePreview"] = original_preview
+                          item["preview"] = "./assets/models/library/previews/" + category + "/" + asset_id + ".png"
+                          preview_total += size
+                          downloaded_previews += 1
+                      except Exception as exc:
+                          failures.append(f"{asset_id} preview: {exc}")
+
+          catalog_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+          report = [
+              "# Importação de assets gratuitos do DUELO",
+              "",
+              "- Fonte: https://github.com/Touhid-HZ/shooter-asset-library",
+              "- Modelos e previews selecionados são declarados pela fonte como CC0 1.0 (Kenney e Quaternius).",
+              "- Os modelos baixados ficam hospedados neste repositório; o catálogo aponta para os arquivos locais.",
+              f"- Modelos baixados: {downloaded_models}",
+              f"- Previews baixados: {downloaded_previews}",
+              f"- Espaço usado por modelos: {model_total / 1024 / 1024:.2f} MiB",
+              f"- Espaço usado por previews: {preview_total / 1024 / 1024:.2f} MiB",
+              "",
+              "## Arquivos que não foram baixados",
+              ""
+          ]
+          report += [f"- {x}" for x in failures] if failures else ["- Nenhum."]
+          (root / "assets/models/ATTRIBUTION.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+
+          print(f"Downloaded models: {downloaded_models}; previews: {downloaded_previews}; model MiB: {model_total/1024/1024:.2f}")
+          if downloaded_models == 0:
+              raise SystemExit("No model files were downloaded; refusing to publish an empty local library.")
+          PY
+
+      - name: Commit imported assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models/catalog.json assets/models/library assets/models/ATTRIBUTION.md
+          if git diff --cached --quiet; then
+            echo "No new assets to commit."
+            exit 0
+          fi
+          git commit -m "Add locally hosted free 3D assets"
+          git push origin HEAD:main
