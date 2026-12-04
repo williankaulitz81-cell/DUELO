@@ -851,7 +851,7 @@ const editorRay=new THREE.Raycaster(),editorMouse=new THREE.Vector2(),editorStor
 const editorKeys=Object.create(null);
 let editorYaw=0,editorPitch=-.22,editorSpeed=12;
 function editorMakeAssembly(name,childStart,boxStart){
- const children=scene.children.slice(childStart).filter(o=>o&&o.isObject3D&&o!==camera&&o!==localG&&o!==enemyG&&o!==gunRoot);
+ const children=scene.children.slice(childStart).filter(o=>o&&o.isObject3D);
  if(!children.length)return null;
  const bounds=new THREE.Box3();for(const o of children){o.updateMatrixWorld(true);bounds.expandByObject(o);}
  const center=bounds.isEmpty()?new THREE.Vector3():bounds.getCenter(new THREE.Vector3());
