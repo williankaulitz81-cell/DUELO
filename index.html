@@ -260,6 +260,7 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
       <kbd>Mouse</kbd><span>mirar / atirar</span>
       <kbd>1 · 2 · 3</kbd><span>trocar arma</span>
       <kbd>R</kbd><span>recarregar</span>
+      <kbd>E</kbd><span>portão / veículo</span>
       <kbd>Esc</kbd><span>liberar cursor</span>
     </div>
   </div>
@@ -658,6 +659,8 @@ function buildExterior(){
  const suv=makeCar(0x3c4a4d);suv.position.set(54,0,0);suv.rotation.y=-Math.PI/2;scene.add(suv);WORLD.car=suv;
  const van=makeCar(0x777b72);van.position.set(70,0,-17);van.rotation.y=Math.PI;scene.add(van);
  const sedan=makeCar(0x283a50);sedan.position.set(90,0,16);sedan.rotation.y=Math.PI/2;scene.add(sedan);
+ // Os veículos estacionados também bloqueiam o jogador e o SUV dirigível.
+ for(const parked of [van,sedan])BOXES.push({x0:parked.position.x-2.35,x1:parked.position.x+2.35,y0:0,y1:1.9,z0:parked.position.z-2.35,z1:parked.position.z+2.35});
 }
 buildExterior();
 function updateGate(dt){WORLD.gateY+=(WORLD.gateTarget-WORLD.gateY)*Math.min(1,dt*2.6);WORLD.gateMesh.position.y=WORLD.gateY;WORLD.gateCollider.y0=WORLD.gateY;WORLD.gateCollider.y1=WORLD.gateY+6.35;if(Math.abs(WORLD.gateTarget-WORLD.gateY)<.035&&WORLD.gateTarget===0)WORLD.gateY=0;}
@@ -671,7 +674,7 @@ function updateWorldPrompt(){
 }
 function interactWorld(){
  if(!inGame)return;
- if(WORLD.driving){WORLD.driving=false;WORLD.carSpeed=0;P.x=WORLD.car.position.x+2.5;P.z=WORLD.car.position.z;P.y=0;P.yaw=WORLD.car.rotation.y;P.vx=P.vz=P.vy=0;return;}
+ if(WORLD.driving){WORLD.driving=false;WORLD.carSpeed=0;P.x=WORLD.car.position.x+Math.cos(WORLD.car.rotation.y)*2.2;P.z=WORLD.car.position.z-Math.sin(WORLD.car.rotation.y)*2.2;P.y=0;P.yaw=WORLD.car.rotation.y;P.vx=P.vz=P.vy=0;return;}
  const car=WORLD.car;if(Math.hypot(P.x-car.position.x,P.z-car.position.z)<4.8){WORLD.driving=true;WORLD.carSpeed=0;P.x=car.position.x;P.z=car.position.z;P.y=0;return;}
  if(P.x>33&&P.x<45&&Math.abs(P.z)<9)WORLD.gateTarget=WORLD.gateTarget>.5?0:7.1;
 }
