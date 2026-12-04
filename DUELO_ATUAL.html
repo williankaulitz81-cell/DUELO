@@ -732,12 +732,22 @@ function buildExterior(){
  const roofMat2=new THREE.MeshStandardMaterial({color:0x202a2e,roughness:.8,metalness:.35});
  let extStart=scene.children.length,extBoxStart=BOXES.length;
  addBox(79,-29,18,6,15,bldgMat);addBox(79,-29,18.5,.35,15.5,roofMat2,6);
+ const facadeA=new THREE.MeshStandardMaterial({color:0x343f43,roughness:.78,metalness:.25}),glassA=new THREE.MeshStandardMaterial({color:0x83b6c2,roughness:.18,metalness:.2,emissive:0x13252b}),trimA=new THREE.MeshStandardMaterial({color:0xa4ada7,roughness:.62,metalness:.28});
+ const extDetail=(x,y,z,w,h,d,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);};
+ extDetail(79,-25.92,6.58,17,.18,.12,trimA);extDetail(79,-32.08,6.58,17,.18,.12,trimA);
+ for(const x of [72.5,79,85.5]){extDetail(x,-27.1,6.61,3.6,2.2,.12,facadeA);extDetail(x,-27.1,6.69,3.25,1.85,.08,glassA);extDetail(x,-27.1,6.76,.08,1.9,.08,trimA);extDetail(x,-27.1,6.76,3.3,.08,.08,trimA);}
+ extDetail(79,-29,6.63,2.2,3.2,.16,facadeA);extDetail(79,-29,6.74,1.85,2.85,.08,glassA);
  editorMakeAssembly('Edifício externo A',extStart,extBoxStart);
  extStart=scene.children.length;extBoxStart=BOXES.length;
  addBox(99,25,12,5,16,bldgMat);addBox(99,25,12.5,.35,16.5,roofMat2,5);
+ extDetail(99,27.62,33.1,11.4,.16,.12,trimA);extDetail(99,22.38,33.1,11.4,.16,.12,trimA);
+ for(const x of [95.5,99,102.5]){extDetail(x,25,33.14,2.25,2.0,.1,facadeA);extDetail(x,25,33.22,1.95,1.7,.07,glassA);}
+ extDetail(99,24.1,33.25,2.1,3.1,.14,facadeA);extDetail(99,24.1,33.34,1.7,2.75,.07,glassA);
  editorMakeAssembly('Edifício externo B',extStart,extBoxStart);
  extStart=scene.children.length;extBoxStart=BOXES.length;
  addBox(53,27,9,3.6,10,bldgMat);addBox(53,27,9.4,.3,10.4,roofMat2,3.6);
+ extDetail(53,28.9,32.12,8.5,.14,.1,trimA);for(const x of [50,53,56]){extDetail(x,27,32.18,1.9,1.55,.1,facadeA);extDetail(x,27,32.25,1.62,1.3,.07,glassA);}
+ extDetail(53,26,32.22,1.7,2.7,.12,facadeA);
  editorMakeAssembly('Edifício externo C',extStart,extBoxStart);
  const glass=new THREE.MeshStandardMaterial({color:0x8dbac5,metalness:.45,roughness:.18,emissive:0x14252b});
  for(const x of [73,79,85]){const win=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,.08),glass);win.position.set(x,-21.8,6.02);scene.add(win);}
@@ -889,6 +899,15 @@ function makeCar(color=0x34434a){
  const interiorLight=new THREE.PointLight(0xffd6a0,22,16,2);interiorLight.position.set(bx,3.9,bz);scene.add(interiorLight);
  // Carro de serviço estacionado no pátio lateral.
  const serviceCar=makeCar(0x58665f);serviceCar.position.set(-47,0,-25);serviceCar.rotation.y=Math.PI/2;scene.add(serviceCar);
+ // Iluminação urbana quente, com postes, luminárias e poças de luz suaves no acesso externo.
+ const streetPole=new THREE.MeshStandardMaterial({color:0x293337,metalness:.72,roughness:.42}),streetGlow=new THREE.MeshStandardMaterial({color:0xffd59b,emissive:0xffa94d,emissiveIntensity:1.25});
+ for(const [x,z] of [[53,-8],[76,-8],[99,-8],[64,11],[88,11]]){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.15,6.6,10),streetPole);pole.position.set(x,3.3,z);pole.castShadow=true;scene.add(pole);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.35,.11,.12),streetPole);arm.position.set(x+.55,6.45,z);scene.add(arm);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.72,.18,.42),streetGlow);head.position.set(x+.95,6.32,z);scene.add(head);
+  const light=new THREE.PointLight(0xffc17b,18,17,2);light.position.set(x+.9,6.05,z);scene.add(light);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,.18,12),streetPole);base.position.set(x,.09,z);scene.add(base);
+ }
  editorMakeAssembly('Prédio de manutenção',editorMaintenanceStart,editorMaintenanceBoxStart);
  BOXES.push({x0:-49.35,x1:-44.65,y0:0,y1:1.9,z0:-27.35,z1:-22.65});
 }
@@ -1074,7 +1093,63 @@ function editorBuildAsset(id){
  else if(id==='door'){box(6,3,.28,0,1.5,0);box(1.45,2.35,.36,0,1.18,.02,M.dark);box(1.12,2.05,.4,0,1.18,.03,M.black);}
  else if(id==='stairs'){for(let i=0;i<7;i++)box(2,.28+i*.28,.42,0,.14+i*.28,-1.25+i*.42,M.concrete);}
  else if(id==='window'){box(3.2,2.8,.28,0,1.4,0,M.concrete);box(2.1,1.35,.12,0,1.75,.2,M.dark);box(1.88,1.13,.08,0,1.75,.28,new THREE.MeshStandardMaterial({color:0x7da7b5,roughness:.18,metalness:.25,transparent:true,opacity:.48}));box(.1,1.38,.14,0,1.75,.34,M.metal);box(2.15,.1,.14,0,1.75,.34,M.metal);}
- else if(id==='building'||id==='warehouse'||id==='house'){const w=id==='house'?9: id==='warehouse'?15:12,d=id==='house'?8:id==='warehouse'?12:10,h=id==='house'?5:id==='warehouse'?7:9;box(w,h,d,0,h/2,0,id==='warehouse'?M.dark:M.concrete);box(w+.3,.35,d+.3,0,h+.12,0,M.dark);box(w*.22,h*.43,.16,0,h*.34,d/2+.09,M.dark);for(let floor=1;floor<=(id==='building'?2:0);floor++){const yy=floor*2.8+1.5;for(let x=-w/2+1.5;x<w/2-1;x+=2.6)box(1.15,1.25,.12,x,yy,d/2+.11,M.amber);}box(id==='house'?1.5:2.1,2.4,.18,0,1.2,d/2+.13,M.wood);if(id==='warehouse'){box(4,3.7,.2,0,1.9,d/2+.15,M.metal);for(let x=-1.8;x<=1.8;x+=.6)box(.08,3.6,.12,x,1.9,d/2+.27,M.dark);}}
+ else if(id==='house'){
+  const C=new THREE.MeshStandardMaterial({color:0x9b9b8d,roughness:.92}),C2=new THREE.MeshStandardMaterial({color:0x6f7775,roughness:.88}),roofM=new THREE.MeshStandardMaterial({color:0x303b40,roughness:.72,metalness:.22}),glass=new THREE.MeshStandardMaterial({color:0x8fc5d4,transparent:true,opacity:.48,roughness:.16,metalness:.18}),trim=new THREE.MeshStandardMaterial({color:0xe0d8c6,roughness:.82}),wood=new THREE.MeshStandardMaterial({color:0x69452e,roughness:.86}),inside=new THREE.MeshStandardMaterial({color:0x343b3b,roughness:.9});
+  const layout=[];
+  const solid=(w,h,d,x,y,z,mat=C)=>{box(w,h,d,x,y,z,mat);layout.push([x-w/2,y-h/2,z-d/2,x+w/2,y+h/2,z+d/2]);};
+  const detail=(w,h,d,x,y,z,mat)=>box(w,h,d,x,y,z,mat);
+  // Base, paredes térreas divididas para deixar a porta e as janelas realmente abertas.
+  solid(12,.22,10,0,.11,0,C2);
+  for(const x of [-4.9,-2.05,2.05,4.9])solid(2.2,3.05,.28,x,1.72,4.86,C);
+  solid(1.9,.62,.28,0,2.94,4.86,C);
+  solid(12,3.05,.28,0,1.72,-4.86,C);
+  for(const z of [-3.7,3.7])solid(.28,3.05,2.0,-5.86,1.72,z,C);
+  for(const z of [-3.7,3.7])solid(.28,3.05,2.0,5.86,1.72,z,C);
+  // Pilares, molduras, porta frontal e janelas com vidro.
+  for(const x of [-5.72,-2.95,2.95,5.72])detail(.12,3.1,.38,x,1.72,5.0,trim);
+  detail(1.55,2.25,.12,0,1.18,5.04,wood);detail(.12,.12,.08,.52,1.2,5.13,M.amber);
+  for(const x of [-3.45,3.45]){
+   detail(1.72,1.28,.12,x,1.95,5.08,trim);detail(1.48,1.04,.07,x,1.95,5.16,glass);
+   detail(.07,1.05,.1,x,1.95,5.22,M.dark);detail(1.5,.07,.1,x,1.95,5.22,M.dark);
+   detail(.07,1.35,.14,x-.9,1.95,5.18,C2);detail(.07,1.35,.14,x+.9,1.95,5.18,C2);
+   detail(1.9,.12,.35,x,1.25,5.16,C2);
+  }
+  // Interior: piso, rodapé, sala e cozinha simples.
+  detail(11.5,.06,9.5,0,.26,0,trim);
+  for(const z of [-3.9,3.9])detail(11.5,.12,.1,0,.42,z,C2);
+  detail(2.6,.88,.72,-3.55,.78,-2.5,inside);detail(2.7,.12,.76,-3.55,1.27,-2.5,wood);
+  detail(1.9,.9,.72,3.5,.82,-3.2,C2);detail(2.05,.12,.78,3.5,1.32,-3.2,trim);
+  detail(1.45,.78,.62,3.9,.72,2.1,wood);detail(1.5,.08,.68,3.9,1.14,2.1,inside);
+  // Escada em L simplificada, com degraus separados e colisão por degrau para permitir subir.
+  for(let i=0;i<14;i++){const z=2.45-i*.36,y=.12+i*.225;solid(2.05,.24,.43,-3.55,y,z,C2);detail(2.0,.035,.38,-3.55,y+.125,z,trim);}
+  solid(2.25,.18,1.25,-3.55,3.18,-2.9,C2);
+  // Pavimento superior: laje em quatro partes, preservando o vão da escada.
+  solid(12,.24,2.0,0,3.35,-3.95,C2);solid(12,.24,2.0,0,3.35,3.95,C2);
+  solid(2.0,.24,5.8,5.0,3.35,0,C2);solid(1.0,.24,5.8,-5.5,3.35,0,C2);
+  // Paredes do segundo andar, com janelas amplas na fachada.
+  for(const x of [-4.8,-1.5,1.5,4.8])solid(2.4,2.9,.28,x,4.95,4.86,C);
+  solid(12,2.9,.28,0,4.95,-4.86,C);
+  for(const z of [-3.7,3.7]){solid(.28,2.9,2.0,-5.86,4.95,z,C);solid(.28,2.9,2.0,5.86,4.95,z,C);}
+  for(const x of [-3.1,0,3.1]){
+   detail(1.85,1.55,.12,x,5.0,5.08,trim);detail(1.62,1.3,.07,x,5.0,5.16,glass);
+   detail(.07,1.32,.1,x,5.0,5.22,M.dark);detail(1.65,.07,.1,x,5.0,5.22,M.dark);
+   detail(2.02,.12,.35,x,4.12,5.16,C2);
+  }
+  // Quarto e armário no segundo piso.
+  detail(2.8,.65,1.5,2.7,3.92,-2.5,wood);detail(2.9,.1,1.6,2.7,4.3,-2.5,trim);
+  detail(1.15,1.8,.72,4.7,4.35,-1.2,inside);detail(1.2,.08,.78,4.7,5.3,-1.2,wood);
+  // Telhado de duas águas, beirais, calhas e cumeeira.
+  const roofA=detail(12.9,.24,5.5,0,6.58,2.55,roofM);roofA.rotation.x=-.31;
+  const roofB=detail(12.9,.24,5.5,0,6.58,-2.55,roofM);roofB.rotation.x=.31;
+  detail(13,.16,.18,0,7.43,0,M.dark);
+  for(const x of [-6.25,6.25]){detail(.16,.22,10.6,x,6.48,0,trim);}
+  // Calçada frontal, degraus de entrada, luminárias e placa.
+  detail(3.2,.16,1.2,0,.08,5.65,C2);detail(2.2,.12,.65,0,.2,6.25,trim);
+  detail(2.5,.48,.12,0,2.62,5.08,M.dark);
+  const signTex=canvasTex(256,(ctx,n)=>{ctx.fillStyle='#182126';ctx.fillRect(0,0,n,n);ctx.strokeStyle='#d18a45';ctx.lineWidth=8;ctx.strokeRect(8,8,n-16,n-16);ctx.fillStyle='#f0e7d5';ctx.font='bold 38px sans-serif';ctx.textAlign='center';ctx.fillText('RESIDÊNCIA 01',n/2,145);});
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.25,.62),new THREE.MeshBasicMaterial({map:signTex}));sign.position.set(0,2.55,5.17);g.add(sign);
+  g.userData.editorColliderLayout=layout;g.userData.editorName='Casa principal · 2 andares';
+ } else if(id==='building'||id==='warehouse'){const w=id==='warehouse'?15:12,d=id==='warehouse'?12:10,h=id==='warehouse'?7:9;box(w,h,d,0,h/2,0,id==='warehouse'?M.dark:M.concrete);box(w+.3,.35,d+.3,0,h+.12,0,M.dark);box(w*.22,h*.43,.16,0,h*.34,d/2+.09,M.dark);for(let floor=1;floor<=(id==='building'?2:0);floor++){const yy=floor*2.8+1.5;for(let x=-w/2+1.5;x<w/2-1;x+=2.6)box(1.15,1.25,.12,x,yy,d/2+.11,M.amber);}box(2.1,2.4,.18,0,1.2,d/2+.13,M.wood);if(id==='warehouse'){box(4,3.7,.2,0,1.9,d/2+.15,M.metal);for(let x=-1.8;x<=1.8;x+=.6)box(.08,3.6,.12,x,1.9,d/2+.27,M.dark);}}
  else if(id==='bicycle'){const wheelMat=M.black;for(const x of [-.72,.72]){const wheel=editorMesh(g,new THREE.TorusGeometry(.43,.055,8,24),wheelMat,x,.52,0,Math.PI/2);wheel.rotation.y=Math.PI/2;}const tube=(a,b,r=.045)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A),m=editorMesh(g,new THREE.CylinderGeometry(r,r,v.length(),8),M.metal,...A.clone().add(B).multiplyScalar(.5).toArray());m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());};tube([-.72,.52,0],[-.25,.52,0]);tube([-.25,.52,0],[.05,.95,0]);tube([.05,.95,0],[.72,.52,0]);tube([-.72,.52,0],[.05,.95,0]);tube([.05,.95,0],[.72,.52,0]);tube([-.25,.52,0],[.72,.52,0]);tube([.05,.95,0],[.05,1.12,0]);tube([-.42,.72,0],[-.08,.72,0]);tube([.72,.52,0],[.72,1.03,0]);tube([.45,1.03,0],[.95,1.03,0]);}
  else if(id==='bench'){box(2.2,.16,.65,0,.65,0,M.wood);box(2.2,.14,.65,0,1.05,0,M.wood);for(const x of [-.82,.82]){box(.12,.65,.14,x,.32,0,M.dark);box(.12,.65,.14,x,.75,-.2,M.dark);}}
  else if(id==='fence'){box(4,.12,.12,0,.35,0,M.dark);box(4,.12,.12,0,1.8,0,M.dark);for(let x=-1.9;x<=1.9;x+=.38)box(.07,1.5,.08,x,1.08,0,M.metal);for(const x of [-2,2])box(.14,2.1,.14,x,1.05,0,M.dark);}
@@ -1097,23 +1172,24 @@ function editorPlaceAtCamera(o){
  o.position.set(camera.position.x+d.x*8,0,camera.position.z+d.z*8);
  o.position.x=clamp(o.position.x,-100,100);o.position.z=clamp(o.position.z,-55,55);
 }
-function editorRegisterObject(o,withCollider=true){
- o.updateMatrixWorld(true);
- if(withCollider){
-  const bounds=new THREE.Box3().setFromObject(o);
-  const inv=o.matrixWorld.clone().invert();
-  const pts=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])pts.push(new THREE.Vector3(x,y,z).applyMatrix4(inv));
-  const b={x0:bounds.min.x,x1:bounds.max.x,y0:bounds.min.y,y1:bounds.max.y,z0:bounds.min.z,z1:bounds.max.z,editorOwner:o,editorLocalCorners:pts,editorGenerated:true};
-  BOXES.push(b);o.userData.editorCollider=b;
+function editorRegisterColliderLayout(o){
+ const layout=o.userData.editorColliderLayout||[];
+ if(layout.length){
+  const corners=(x0,y0,z0,x1,y1,z1)=>[new THREE.Vector3(x0,y0,z0),new THREE.Vector3(x1,y0,z0),new THREE.Vector3(x0,y1,z0),new THREE.Vector3(x1,y1,z0),new THREE.Vector3(x0,y0,z1),new THREE.Vector3(x1,y0,z1),new THREE.Vector3(x0,y1,z1),new THREE.Vector3(x1,y1,z1)];
+  for(const v of layout){const pts=corners(...v).map(p=>p.applyMatrix4(o.matrixWorld));const bounds=new THREE.Box3().setFromPoints(pts);const b={x0:bounds.min.x,x1:bounds.max.x,y0:bounds.min.y,y1:bounds.max.y,z0:bounds.min.z,z1:bounds.max.z,editorOwner:o,editorLocalCorners:corners(...v),editorGenerated:true};BOXES.push(b);}
+  o.userData.editorCollider={custom:true,owner:o};return;
  }
- scene.add(o);editorTargets.push(o);editorSelect(o);
-}
-function editorRegisterSavedCollider(o){
- o.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(o),inv=o.matrixWorld.clone().invert(),pts=[];
+ const bounds=new THREE.Box3().setFromObject(o),inv=o.matrixWorld.clone().invert(),pts=[];
  for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])pts.push(new THREE.Vector3(x,y,z).applyMatrix4(inv));
  const b={x0:bounds.min.x,x1:bounds.max.x,y0:bounds.min.y,y1:bounds.max.y,z0:bounds.min.z,z1:bounds.max.z,editorOwner:o,editorLocalCorners:pts,editorGenerated:true};
  BOXES.push(b);o.userData.editorCollider=b;
 }
+function editorRegisterObject(o,withCollider=true){
+ o.updateMatrixWorld(true);
+ if(withCollider)editorRegisterColliderLayout(o);
+ scene.add(o);editorTargets.push(o);editorSelect(o);
+}
+function editorRegisterSavedCollider(o){o.updateMatrixWorld(true);editorRegisterColliderLayout(o);}
 function editorAddAsset(id){
  const o=editorBuildAsset(id);editorPlaceAtCamera(o);editorRegisterObject(o,true);
  $('editorSelected').textContent='Adicionado: '+o.userData.editorName+' · selecione e ajuste';
