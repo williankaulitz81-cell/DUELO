@@ -473,7 +473,7 @@ function decorate() {
   // feixes de luz suaves sob as lâmpadas e caixotes empilhados
   const shaftMat = new THREE.MeshBasicMaterial({ color: 0xffb070, transparent: true, opacity: .05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   for (const [x, z] of [[-19, -19], [19, 19], [-19, 19], [19, -19]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(2.8, 5.5, 20, 1, true), shaftMat); c.position.set(x, 3.05, z); scene.add(c); }
-  for (const [x, z, w, y0] of [[-9, -17, 1.3, 0], [-9, -17, 1, 1.3], [9, 17, 1.3, 0], [17, 9, 1.3, 0], [17, 10.4, 1.2, 0], [-17, -9, 1.3, 0], [-17, -10.4, 1.2, 0], [8, -19, 1.3, 0], [-8, 19, 1.3, 0]]) addBox(x, z, w, w, w, matCrate, y0);
+  // Sem caixotes aleatórios no miolo: as rotas e salas ficam livres para combate.
   scene.children.forEach(o => { if (o.isPointLight && o.parent === scene) { o.userData.base = o.intensity; o.userData.dip = 0; lampLights.push(o); } });
 }
 decorate();
@@ -665,6 +665,19 @@ industrial();
     for(let z=-13;z<=13;z+=2) addDetailBox(x,3.52,z,.12,.88,.12,matTrim);
     addDetailBox(x,3.98,0,.12,.08,28,matTrim);
   }
+  // Corrimãos inclinados e montantes das duas escadas.
+  for(const sign of [-1,1]){
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,10.8),matTrim);
+    rail.position.set(20.12,1.52,sign*19); rail.rotation.x=sign===-1?-.291:.291; scene.add(rail);
+    const rail2=rail.clone(); rail2.position.x=24.38; scene.add(rail2);
+    for(let i=0;i<stairCount;i++){
+      const zN=-23.5+i, zS=23.5-i, h=(i+1)*stairRise+.43;
+      for(const x of [20.12,24.38]){
+        addDetailBox(x,h,zN,.10,.86,.10,matTrim);
+        addDetailBox(x,h,zS,.10,.86,.10,matTrim);
+      }
+    }
+  }
   // Pilares e diagonais de sustentação sob a passarela.
   for(const z of [-11,0,11]){
     addDetailBox(20.4,1.38,z,.22,2.76,.22,steel);
@@ -784,15 +797,16 @@ function collides(px, py, pz, r, h) {
 }
 function moveBody(B, dt) {
   const wasGrounded = B.onGround || B.y <= .001;
+  let steppedThisFrame = false;
   B.blocked = false; B.onGround = false;
   // Pequeno step-up automático: degraus e soleiras ficam caminháveis sem exigir saltos.
   const stepAxis = (axis, velocity) => {
     B[axis] += velocity * dt;
     if (!collides(B.x, B.y, B.z, B.r, B.h)) return;
     const blockedPos = B[axis];
-    if (wasGrounded) {
+    if (wasGrounded && !steppedThisFrame) {
       B.y += .34;
-      if (!collides(B.x, B.y, B.z, B.r, B.h)) return;
+      if (!collides(B.x, B.y, B.z, B.r, B.h)) { steppedThisFrame = true; return; }
       B.y -= .34;
     }
     B[axis] = blockedPos - velocity * dt;
