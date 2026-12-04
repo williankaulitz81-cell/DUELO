@@ -492,7 +492,9 @@ function buildWorld() {
 
   const WH = 7;
   addBox(0, -ARENA - .5, ARENA * 2 + 2, WH, 1, matWall);
-  addBox(0, ARENA + .5, ARENA * 2 + 2, WH, 1, matWall);
+  // Acesso sul integrado ao prédio externo: vão de 10 unidades, sem parede invisível.
+  addBox(-31.5, ARENA + .5, 15, WH, 1, matWall);
+  addBox(7.5, ARENA + .5, 63, WH, 1, matWall);
   addBox(-ARENA - .5, 0, 1, WH, ARENA * 2, matWall);
   // Abertura central para o acesso de veículos; o portão fecha o vão.
   addBox(ARENA + .5, -22, 1, WH, 32, matWall);
@@ -715,7 +717,84 @@ function makeCar(color=0x34434a){
  const van=makeCar(0x777b72);van.position.set(70,0,-17);van.rotation.y=Math.PI;scene.add(van);
  const sedan=makeCar(0x283a50);sedan.position.set(90,0,16);sedan.rotation.y=Math.PI/2;scene.add(sedan);
  // Os veículos estacionados também bloqueiam o jogador e o SUV dirigível.
+
  for(const parked of [van,sedan])BOXES.push({x0:parked.position.x-2.35,x1:parked.position.x+2.35,y0:0,y1:1.9,z0:parked.position.z-2.35,z1:parked.position.z+2.35});
+
+ // Anel viário: rua contínua contornando os quatro lados da arena.
+ flatPlane(0,-54,104,7.2,roadMat,.022); flatPlane(0,54,104,7.2,roadMat,.022);
+ flatPlane(-50,0,7.2,108,roadMat,.022); flatPlane(50,0,7.2,108,roadMat,.022);
+ const curbLoop=new THREE.MeshStandardMaterial({color:0x929a98,roughness:.92});
+ const walkLoop=new THREE.MeshStandardMaterial({color:0x6f7978,roughness:.95});
+ flatPlane(0,-47.8,104,3.6,walkLoop,.024); flatPlane(0,47.8,104,3.6,walkLoop,.024);
+ flatPlane(-43.8,0,3.6,96,walkLoop,.024); flatPlane(43.8,0,3.6,96,walkLoop,.024);
+ for(const z of [-50.1,50.1])addBox(0,z,104,.16,.18,curbLoop);
+ for(const x of [-46.1,46.1])addBox(x,0,.18,.16,100,curbLoop);
+ const roadEdge=new THREE.MeshBasicMaterial({color:0xe0d7b8});
+ for(const z of [-56.7,56.7])flatPlane(0,z,104,.12,roadEdge,.035);
+ for(const x of [-53.7,53.7])flatPlane(x,0,.12,108,roadEdge,.035);
+ // Marcas de faixa e setas nas quatro faces do anel.
+ for(let x=-43;x<=43;x+=12){flatPlane(x,-54,3.8,.12,lineMat,.036);flatPlane(x,54,3.8,.12,lineMat,.036);}
+ for(let z=-43;z<=43;z+=12){flatPlane(-50,z,.12,3.8,lineMat,.036);flatPlane(50,z,.12,3.8,lineMat,.036);}
+ // Árvores distribuídas pelas laterais e fundos, fora das faixas de circulação.
+ const loopTrunk=new THREE.MeshStandardMaterial({color:0x57402c,roughness:1});
+ const loopLeaves=[0x34583b,0x456b47,0x526f49].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+ function perimeterTree(x,z){
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,3.3,10),loopTrunk);t.position.set(x,1.65,z);t.castShadow=true;scene.add(t);
+  BOXES.push({x0:x-.38,x1:x+.38,y0:0,y1:3.2,z0:z-.38,z1:z+.38});
+  for(const [ox,oy,oz,sc] of [[0,3.7,0,1.45],[-.7,3.45,.2,1.05],[.68,3.55,-.18,1.1],[.1,4.45,.1,.9]]){
+   const c=new THREE.Mesh(new THREE.IcosahedronGeometry(sc,1),loopLeaves[Math.floor(rnd(0,3))]);c.position.set(x+ox,oy,z+oz);c.castShadow=true;c.receiveShadow=true;scene.add(c);
+  }
+ }
+ for(const z of [-39,-25,-10,10,25,39])perimeterTree(-42,z);
+ for(const z of [-39,-25,-10,10,25,39])perimeterTree(42,z);
+ for(const x of [-40,-30,-8,8,30,40])perimeterTree(x,-43);
+ for(const x of [-40,-32,0,12,32,40])if(x<-27||x>-10)perimeterTree(x,43);
+
+ // Iluminação pública do anel e bancos de manutenção.
+ for(const [x,z] of [[-48,-34],[-48,0],[-48,34],[48,-34],[48,34],[-34,-54],[0,-54],[34,-54],[-34,54],[34,54]]){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.15,5.8,10),poleMat);pole.position.set(x,2.9,z);pole.castShadow=true;scene.add(pole);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.95,.10,.12),poleMat);arm.position.set(x+.35,5.55,z);scene.add(arm);
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.62,.16,.34),frameMat);lamp.position.set(x+.72,5.42,z);scene.add(lamp);
+  const glow=new THREE.Mesh(new THREE.BoxGeometry(.48,.035,.25),matWhiteGlow);glow.position.set(x+.72,5.32,z);scene.add(glow);
+  BOXES.push({x0:x-.2,x1:x+.2,y0:0,y1:5.8,z0:z-.2,z1:z+.2});
+ }
+
+ // Prédio de manutenção conectado à arena: acesso livre pelo vão da parede sul.
+ const bx=-20,bz=45.5,bw=18,bd=11,bh=4.6;
+ const buildingWall=new THREE.MeshStandardMaterial({color:0x46545a,roughness:.82,metalness:.18});
+ const buildingTrim=new THREE.MeshStandardMaterial({color:0x1d292e,roughness:.58,metalness:.62});
+ const buildingGlass=new THREE.MeshStandardMaterial({color:0x8fc4d1,roughness:.16,metalness:.35,emissive:0x19323a,emissiveIntensity:.35});
+ const buildingFloor=new THREE.MeshStandardMaterial({color:0x68716f,roughness:.94});
+ flatPlane(bx,bz,17.5,10.5,buildingFloor,.035);
+ // Paredes laterais e fundo; a parede frontal deixa um portal real de 4,4 unidades.
+ addBox(bx-bw/2,bz,.45,bh,bd,buildingWall);
+ addBox(bx+bw/2,bz,.45,bh,bd,buildingWall);
+ addBox(bx,bz+bd/2,bw,bh,.45,buildingWall);
+ addBox(bx-5.6,bz-bd/2,6.8,bh,.45,buildingWall);
+ addBox(bx+5.6,bz-bd/2,6.8,bh,.45,buildingWall);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(bw+.8,.38,bd+.8),roofMat2);roof.position.set(bx,bh+.12,bz);roof.castShadow=true;scene.add(roof);
+ // Moldura da entrada, iluminação e sinalização externa.
+ addBox(bx-2.45,bz-bd/2,.18,4.25,.18,buildingTrim);
+ addBox(bx+2.45,bz-bd/2,.18,4.25,.18,buildingTrim);
+ addBox(bx,bz-bd/2,5.1,.18,.18,buildingTrim,4.15);
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(7.2,.62,.12),buildingTrim);sign.position.set(bx,3.85,bz-bd/2-.28);scene.add(sign);
+ const signGlow=new THREE.Mesh(new THREE.BoxGeometry(5.8,.08,.035),matWhiteGlow);signGlow.position.set(bx,3.78,bz-bd/2-.36);scene.add(signGlow);
+ // Janelas laterais com molduras, sem fechar as rotas internas.
+ for(const side of [-1,1])for(const z of [bz-2.5,bz+2.5]){
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(.055,1.55,2.25),buildingGlass);pane.position.set(bx+side*8.78,2.65,z);scene.add(pane);
+  for(const y of [1.82,3.48]){const bar=new THREE.Mesh(new THREE.BoxGeometry(.13,.09,2.45),buildingTrim);bar.position.set(bx+side*8.78,y,z);scene.add(bar);}
+ }
+ // Sala interna: balcão, armários e cobertura baixa para combate.
+ addBox(bx-5.6,bz+1.8,2.5,1.05,1.0,buildingTrim);
+ addBox(bx+5.4,bz+2.5,2.0,1.8,1.0,buildingWall);
+ addBox(bx,bz+2.7,4.6,1.05,1.05,buildingTrim);
+ addBox(bx-3.8,bz+3.5,1.5,1.1,1.5,curbMat);
+ addBox(bx+3.8,bz+3.5,1.5,1.1,1.5,curbMat);
+ const ceilingLight=new THREE.Mesh(new THREE.BoxGeometry(5.8,.08,.32),matWhiteGlow);ceilingLight.position.set(bx,4.25,bz);scene.add(ceilingLight);
+ const interiorLight=new THREE.PointLight(0xffd6a0,22,16,2);interiorLight.position.set(bx,3.9,bz);scene.add(interiorLight);
+ // Carro de serviço estacionado no pátio lateral.
+ const serviceCar=makeCar(0x58665f);serviceCar.position.set(-47,0,-25);serviceCar.rotation.y=Math.PI/2;scene.add(serviceCar);
+ BOXES.push({x0:-49.35,x1:-44.65,y0:0,y1:1.9,z0:-27.35,z1:-22.65});
 }
 buildExterior();
 function updateGate(dt){WORLD.gateY+=(WORLD.gateTarget-WORLD.gateY)*Math.min(1,dt*2.6);WORLD.gateMesh.position.y=WORLD.gateY;WORLD.gateCollider.y0=WORLD.gateY;WORLD.gateCollider.y1=WORLD.gateY+6.35;if(Math.abs(WORLD.gateTarget-WORLD.gateY)<.035&&WORLD.gateTarget===0)WORLD.gateY=0;}
