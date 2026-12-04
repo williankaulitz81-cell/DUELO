@@ -287,6 +287,7 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
   <div class="editorGrid">
     <button id="editorSave" class="primary">SALVAR CENÁRIO</button>
     <button id="editorExit">SAIR DO EDITOR</button>
+    <button id="editorDuplicate">DUPLICAR OBJETO</button>
     <button id="editorDelete">OCULTAR OBJETO</button>
     <button id="editorRestore">RESTAURAR MAPA</button>
   </div>
@@ -826,14 +827,19 @@ function makeCar(color=0x34434a){
 buildExterior();
 
 /* ---------- editor local de cenário ---------- */
-let editorMode=false,editorTargets=[],editorSelected=null,editorHelper=null,editorDragging=false;
+let editorMode=false,editorTargets=[],editorSelected=null,editorHelper=null,editorDragging=false,editorCloneCounter=0;
 const editorRay=new THREE.Raycaster(),editorMouse=new THREE.Vector2(),editorGround=new THREE.Plane(new THREE.Vector3(0,1,0),0),editorHit=new THREE.Vector3(),editorOffset=new THREE.Vector3();
 const editorStoreKey='duelo-admin-scene-v1';
 function editorRootFor(obj){let root=obj;while(root.parent&&root.parent!==scene)root=root.parent;return root.parent===scene?root:null;}
 function editorInitTargets(){
- editorTargets=scene.children.filter(o=>o!==camera&&o!==localG&&o!==enemyG&&o!==gunRoot&&o.isObject3D&&o.visible!==false&&(o.isMesh||o.isGroup)&&!(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry')&&(o.isMesh||o.children.some(c=>c.isMesh)));
+ editorTargets=scene.children.filter(o=>o!==camera&&o!==localG&&o!==enemyG&&o!==gunRoot&&o.isObject3D&&(o.isMesh||o.isGroup)&&!(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry')&&(o.isMesh||o.children.some(c=>c.isMesh)));
  editorTargets.forEach((o,i)=>{if(!o.userData.editorId)o.userData.editorId='scene-object-'+i;});
- try{const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'{}');for(const o of editorTargets){const v=saved[o.userData.editorId];if(!v)continue;o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;editorSyncCollider(o);}}catch(e){console.warn('[DUELO] Layout salvo não pôde ser carregado.',e);}
+ try{
+  const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'{}');
+  const apply=(o,v)=>{o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;editorSyncCollider(o);};
+  for(const o of editorTargets){const v=saved[o.userData.editorId];if(v)apply(o,v);}
+  for(const [id,v] of Object.entries(saved)){if(!v.cloneOf||editorTargets.some(o=>o.userData.editorId===id))continue;const source=editorTargets.find(o=>o.userData.editorId===v.cloneOf);if(!source)continue;const clone=source.clone(true);clone.userData.editorId=id;clone.userData.editorSource=v.cloneOf;scene.add(clone);editorTargets.push(clone);editorCloneCollider(source,clone);apply(clone,v);}
+ }catch(e){console.warn('[DUELO] Layout salvo não pôde ser carregado.',e);}
 }
 function editorSyncCollider(o){
  for(const b of BOXES){if(b.mesh!==o)continue;
@@ -843,8 +849,17 @@ function editorSyncCollider(o){
   b.x0=o.position.x-ex;b.x1=o.position.x+ex;b.z0=o.position.z-ez;b.z1=o.position.z+ez;b.y0=o.position.y-h/2;b.y1=o.position.y+h/2;
  }
 }
+function editorCloneCollider(source,clone){
+ const b=BOXES.find(x=>x.mesh===source);if(!b)return;const dx=clone.position.x-source.position.x,dy=clone.position.y-source.position.y,dz=clone.position.z-source.position.z;
+ BOXES.push({...b,mesh:clone,x0:b.x0+dx,x1:b.x1+dx,y0:b.y0+dy,y1:b.y1+dy,z0:b.z0+dz,z1:b.z1+dz});
+}
+function editorDuplicate(){
+ if(!editorSelected)return;const source=editorSelected.userData.editorSource||editorSelected.userData.editorId;
+ let id;do{id='editor-clone-'+(++editorCloneCounter);}while(editorTargets.some(o=>o.userData.editorId===id));
+ const clone=editorSelected.clone(true);clone.userData.editorId=id;clone.userData.editorSource=source;clone.position.x+=2.5;scene.add(clone);editorTargets.push(clone);editorCloneCollider(editorSelected,clone);editorSelect(clone);
+}
 function editorSave(){
- const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible};
+ const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible,cloneOf:o.userData.editorSource||null};
  try{localStorage.setItem(editorStoreKey,JSON.stringify(data));$('editorSelected').textContent='Cenário salvo neste navegador'+(editorSelected?' · '+editorSelected.userData.editorId:'');}catch(e){$('editorSelected').textContent='Falha ao salvar neste navegador.';}
 }
 function editorSelect(o){
@@ -883,7 +898,7 @@ addEventListener('keydown',e=>{
  e.preventDefault();editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();
 });
 $('btnEditor').onclick=editorEnter;$('editorSave').onclick=editorSave;$('editorExit').onclick=editorExit;
-$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;editorSelect(null);}};
+$('editorDuplicate').onclick=editorDuplicate;$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;editorSelect(null);}};
 $('editorRestore').onclick=()=>{if(confirm('Apagar as alterações salvas e recarregar o cenário original?')){try{localStorage.removeItem(editorStoreKey);}catch(e){}location.reload();}};
 function updateGate(dt){WORLD.gateY+=(WORLD.gateTarget-WORLD.gateY)*Math.min(1,dt*2.6);WORLD.gateMesh.position.y=WORLD.gateY;WORLD.gateCollider.y0=WORLD.gateY;WORLD.gateCollider.y1=WORLD.gateY+6.35;if(Math.abs(WORLD.gateTarget-WORLD.gateY)<.035&&WORLD.gateTarget===0)WORLD.gateY=0;}
 function updateWorldPrompt(){
