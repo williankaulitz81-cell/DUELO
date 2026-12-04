@@ -194,7 +194,7 @@ window.__duelReady = true;
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const QUALITY = ['low','med','high'].includes(params.get('q')) ? params.get('q') : 'high';
+const QUALITY = ['low','med','high'].includes(params.get('q')) ? params.get('q') : 'med';
 const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const PREFIX = 'duelo-arena-';
 const GOAL = 10;
@@ -219,7 +219,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
-renderer.shadowMap.enabled = QUALITY !== 'low' && !isTouchDevice;
+renderer.shadowMap.enabled = QUALITY === 'high' && !isTouchDevice;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
@@ -415,7 +415,7 @@ function buildWorld() {
   const sun = new THREE.DirectionalLight(0xd9e8eb, 1.18);
   sun.position.set(16, 34, 10); sun.target.position.set(0, 0, 0);
   sun.castShadow = renderer.shadowMap.enabled;
-  const ss = QUALITY === 'high' ? 2048 : 1024; sun.shadow.mapSize.set(ss, ss);
+  const ss = QUALITY === 'high' ? 1024 : 512; sun.shadow.mapSize.set(ss, ss);
   Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 5, far: 80 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
@@ -591,6 +591,59 @@ function industrial() {                               // identidade industrial: 
   }
 }
 industrial();
+
+/* ---------- expansão PvP: alas secretas exploráveis ---------- */
+(function buildSecretRooms(){
+  const wallMat = new THREE.MeshStandardMaterial({color:0x182329,roughness:.72,metalness:.58});
+  const trimMat = new THREE.MeshStandardMaterial({color:0x71868a,roughness:.38,metalness:.72});
+  const amberMat = new THREE.MeshStandardMaterial({color:0xff8b32,emissive:0x8b3108,emissiveIntensity:.85});
+  const cyanMat = new THREE.MeshStandardMaterial({color:0x3ac6d2,emissive:0x0b5962,emissiveIntensity:.9});
+  const roofMat = new THREE.MeshStandardMaterial({color:0x11191d,roughness:.82,metalness:.25,side:THREE.DoubleSide});
+  function room(cx,cz,doorSide,label,accent){
+    const w=8,d=8,h=3.35,t=.32;
+    // Paredes com vão de porta real; todas entram no sistema de colisão.
+    addBox(cx-w/2,cz,w? t:t,h,d,wallMat);
+    addBox(cx,cz-d/2,w,h,t,wallMat);
+    addBox(cx,cz+d/2,w,h,t,wallMat);
+    if(doorSide==='east'){
+      addBox(cx+w/2,cz-2.55,t,h,2.9,wallMat);
+      addBox(cx+w/2,cz+2.55,t,h,2.9,wallMat);
+      // corredor estreito e coberto, aberto para a arena
+      addBox(cx+w/2+2.55,cz-1.62,5.1,h,.22,wallMat);
+      addBox(cx+w/2+2.55,cz+1.62,5.1,h,.22,wallMat);
+    }else{
+      addBox(cx-w/2,cz-2.55,t,h,2.9,wallMat);
+      addBox(cx-w/2,cz+2.55,t,h,2.9,wallMat);
+      addBox(cx-w/2-2.55,cz-1.62,5.1,h,.22,wallMat);
+      addBox(cx-w/2-2.55,cz+1.62,5.1,h,.22,wallMat);
+    }
+    // Teto visual com uma faixa translúcida de luz; não bloqueia a passagem.
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),roofMat);
+    roof.position.set(cx,h+.02,cz); roof.castShadow=false; scene.add(roof);
+    addDetailBox(cx,.055,cz,w-.7,.055,d-.7,matDark);
+    addDetailBox(cx,2.95,cz-d/2+.19,w-1,.09,.08,trimMat);
+    addDetailBox(cx,2.95,cz+d/2-.19,w-1,.09,.08,trimMat);
+    addDetailBox(cx,2.55,cz-d/2+.26,1.45,.12,.045,accent);
+    // consoles e armários de cobertura, sem bloquear a rota central.
+    addDetailBox(cx-2.65,.95,cz+1.9,.72,1.9,.75,matDark);
+    addDetailBox(cx-2.65,1.95,cz+1.9,.78,.12,.8,trimMat);
+    addDetailBox(cx+2.45,.7,cz-1.75,1.25,1.35,.72,wallMat);
+    addDetailBox(cx+2.45,1.42,cz-1.75,.9,.08,.48,accent);
+    const lamp=new THREE.PointLight(accent===amberMat?0xff963e:0x43dce5,7,10,2);
+    lamp.position.set(cx,2.75,cz); scene.add(lamp);
+    // Placa de identificação na parede interna.
+    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+    const g=canvas.getContext('2d');g.fillStyle='#101719';g.fillRect(0,0,512,128);
+    g.strokeStyle=accent===amberMat?'#ff9a42':'#55dce5';g.lineWidth=8;g.strokeRect(8,8,496,112);
+    g.fillStyle='#e7f0ef';g.font='bold 38px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(label,256,66);
+    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+    sign.position.set(cx,2.45,cz+d/2-.12);scene.add(sign);
+  }
+  // Ala de armamento e sala de servidores: ambas fora das rotas de spawn.
+  room(-8,-18,'east','ARSENAL 07',amberMat);
+  room(8,18,'west','SERVER / BLACKSITE',cyanMat);
+})();
 
 /* ---------- passe de acabamento 2: ventilação, fixadores e sinalização ---------- */
 // Peças decorativas instanciadas: aumentam a leitura de escala sem criar novas colisões.
