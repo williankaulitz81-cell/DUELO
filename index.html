@@ -291,7 +291,7 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
 
 <div id="editorPanel">
   <h2>CONSTRUTOR DE CENÁRIOS</h2>
-  <p>Escolha um item e ele aparecerá à sua frente. Depois selecione, mova, gire e duplique.</p>
+  <p>Escolha um item para adicionar ao mapa. Clique com o esquerdo para selecionar; mire com o botão direito para apagar após confirmação.</p>
   <div class="editorInfo" id="editorSelected">Nenhum objeto selecionado</div>
   <div class="editorSection">BIBLIOTECA DO DUELO</div>
   <select id="editorCategory" aria-label="Categoria de objetos">
@@ -301,6 +301,10 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
     <button data-asset="wall">Parede modular<small>Construção · colisão</small></button>
     <button data-asset="floor">Piso modular<small>Construção · sem colisão</small></button>
     <button data-asset="door">Portal de parede<small>Construção · colisão</small></button>
+    <button data-asset="window">Janela industrial<small>Construção · colisão</small></button>
+    <button data-asset="building">Prédio comercial<small>Construção · colisão</small></button>
+    <button data-asset="warehouse">Galpão industrial<small>Construção · colisão</small></button>
+    <button data-asset="house">Casa pequena<small>Construção · colisão</small></button>
     <button data-asset="stairs">Escada<small>Construção · colisão</small></button>
     <button data-asset="crate">Caixa tática<small>Cobertura · colisão</small></button>
     <button data-asset="barrel">Barril metálico<small>Cobertura · colisão</small></button>
@@ -311,6 +315,10 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
     <button data-asset="pallet">Pallet<small>Industrial · colisão</small></button>
     <button data-asset="lamp">Poste de luz<small>Exterior · colisão</small></button>
     <button data-asset="tree">Árvore simples<small>Exterior · colisão</small></button>
+    <button data-asset="bicycle">Bicicleta<small>Exterior · colisão</small></button>
+    <button data-asset="bench">Banco de praça<small>Exterior · colisão</small></button>
+    <button data-asset="fence">Cerca metálica<small>Exterior · colisão</small></button>
+    <button data-asset="dumpster">Caçamba de lixo<small>Exterior · colisão</small></button>
     <button data-asset="target">Alvo de treino<small>Treinamento · colisão</small></button>
     <button data-asset="floodlight">Holofote<small>Iluminação · colisão</small></button>
   </div>
@@ -340,7 +348,7 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
     <button id="editorRestore">RESTAURAR ORIGINAL</button>
     <button id="editorGridToggle">MOSTRAR GRADE</button>
   </div>
-  <div class="editorHint"><b>Câmera:</b> WASD · mouse · Espaço/Ctrl para subir/descer · Shift acelera.<br><b>Objeto:</b> clique para selecionar · setas mover · Page Up/Down altura · Q/E girar · Delete ocultar · Ctrl+S salvar.<br><b>Importante:</b> modelos importados são carregados nesta sessão; salve também o arquivo original para reutilizá-lo após recarregar o jogo.</div>
+  <div class="editorHint"><b>Câmera:</b> WASD · mouse · Espaço/Ctrl para subir/descer · Shift acelera.<br><b>Objeto:</b> botão esquerdo seleciona · botão direito mira e apaga com confirmação · setas mover · Page Up/Down altura · Q/E girar · Delete ocultar · Ctrl+S salvar.<br><b>Importante:</b> modelos importados são carregados nesta sessão; salve também o arquivo original para reutilizá-lo após recarregar o jogo.</div>
 </div>
 <div id="editorCrosshair"></div>
 <div id="pause" class="panel hidden"><div class="card"><div class="title">Clique para jogar</div><p class="sub" id="pauseSub">O mouse fica preso à janela. Esc libera.</p></div></div>
@@ -995,6 +1003,31 @@ function editorPick(e){
  e.preventDefault();
 }
 renderer.domElement.addEventListener('pointerdown',editorPick);
+function editorDeleteObject(o){
+ if(!o)return false;
+ const name=o.userData.editorName||o.name||'este objeto';
+ if(!confirm('APAGAR OBJETO?\n\n'+name+'\n\nO objeto será removido do cenário salvo. Deseja continuar?'))return false;
+ o.visible=false;
+ for(let i=BOXES.length-1;i>=0;i--)if(BOXES[i].editorOwner===o||BOXES[i].mesh===o||BOXES[i].editorMesh&&editorRootFor(BOXES[i].editorMesh)===o)BOXES.splice(i,1);
+ o.userData.editorCollider=null;
+ if(editorSelected===o)editorSelect(null);
+ $('editorSelected').textContent='Removido: '+name+' · salve o cenário para manter';
+ return true;
+}
+function editorDeleteAtPointer(e){
+ if(!editorMode||e.button!==2)return;
+ e.preventDefault();
+ const rect=renderer.domElement.getBoundingClientRect();
+ if(document.pointerLockElement===renderer.domElement)editorMouse.set(0,0);
+ else editorMouse.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+ editorRay.setFromCamera(editorMouse,camera);
+ const hits=editorRay.intersectObjects(editorTargets.filter(o=>o.visible),true);
+ let root=null;
+ for(const hit of hits){root=editorRootFor(hit.object);if(root&&editorTargets.includes(root))break;root=null;}
+ if(root){editorSelect(root);editorDeleteObject(root);}
+}
+renderer.domElement.addEventListener('pointerdown',editorDeleteAtPointer);
+renderer.domElement.addEventListener('contextmenu',e=>{if(editorMode)e.preventDefault();});
 function editorUpdateCamera(dt){
  const forward=new THREE.Vector3(-Math.sin(editorYaw),0,-Math.cos(editorYaw));
  const right=new THREE.Vector3(Math.cos(editorYaw),0,-Math.sin(editorYaw));
@@ -1013,10 +1046,10 @@ function editorNudge(axis,amount){
 function editorRotate(amount){if(!editorSelected)return;editorSelected.rotation.y+=amount;editorSelected.updateMatrixWorld(true);editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();}
 function editorScale(factor){if(!editorSelected)return;editorSelected.scale.multiplyScalar(factor);editorSelected.updateMatrixWorld(true);editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();}
 const editorCatalog=[
- {id:'wall',name:'Parede modular',cat:'build',collision:true},{id:'floor',name:'Piso modular',cat:'build',collision:false},{id:'door',name:'Portal de parede',cat:'build',collision:true},{id:'stairs',name:'Escada',cat:'build',collision:true},
+ {id:'wall',name:'Parede modular',cat:'build',collision:true},{id:'floor',name:'Piso modular',cat:'build',collision:false},{id:'door',name:'Portal de parede',cat:'build',collision:true},{id:'window',name:'Janela industrial',cat:'build',collision:true},{id:'building',name:'Prédio comercial',cat:'build',collision:true},{id:'warehouse',name:'Galpão industrial',cat:'build',collision:true},{id:'house',name:'Casa pequena',cat:'build',collision:true},{id:'stairs',name:'Escada',cat:'build',collision:true},
  {id:'crate',name:'Caixa tática',cat:'cover',collision:true},{id:'barrel',name:'Barril metálico',cat:'cover',collision:true},{id:'sandbags',name:'Sacos de areia',cat:'cover',collision:true},{id:'barrier',name:'Barreira de concreto',cat:'cover',collision:true},
  {id:'container',name:'Container',cat:'industrial',collision:true},{id:'pipe',name:'Tubulação',cat:'industrial',collision:true},{id:'pallet',name:'Pallet',cat:'industrial',collision:true},
- {id:'lamp',name:'Poste de luz',cat:'street',collision:true},{id:'tree',name:'Árvore simples',cat:'street',collision:true},{id:'target',name:'Alvo de treino',cat:'training',collision:true},{id:'floodlight',name:'Holofote',cat:'light',collision:true}
+ {id:'lamp',name:'Poste de luz',cat:'street',collision:true},{id:'tree',name:'Árvore simples',cat:'street',collision:true},{id:'bicycle',name:'Bicicleta',cat:'street',collision:true},{id:'bench',name:'Banco de praça',cat:'street',collision:true},{id:'fence',name:'Cerca metálica',cat:'street',collision:true},{id:'dumpster',name:'Caçamba de lixo',cat:'street',collision:true},{id:'target',name:'Alvo de treino',cat:'training',collision:true},{id:'floodlight',name:'Holofote',cat:'light',collision:true}
 ];
 let editorGrid=null;
 const editorMaterials={
@@ -1040,6 +1073,12 @@ function editorBuildAsset(id){
  else if(id==='floor'){box(6,.18,6,0,.09,0,M.concrete);for(let x=-2;x<=2;x+=2)box(.035,.012,6,x,.19,0,M.dark);}
  else if(id==='door'){box(6,3,.28,0,1.5,0);box(1.45,2.35,.36,0,1.18,.02,M.dark);box(1.12,2.05,.4,0,1.18,.03,M.black);}
  else if(id==='stairs'){for(let i=0;i<7;i++)box(2,.28+i*.28,.42,0,.14+i*.28,-1.25+i*.42,M.concrete);}
+ else if(id==='window'){box(3.2,2.8,.28,0,1.4,0,M.concrete);box(2.1,1.35,.12,0,1.75,.2,M.dark);box(1.88,1.13,.08,0,1.75,.28,new THREE.MeshStandardMaterial({color:0x7da7b5,roughness:.18,metalness:.25,transparent:true,opacity:.48}));box(.1,1.38,.14,0,1.75,.34,M.metal);box(2.15,.1,.14,0,1.75,.34,M.metal);}
+ else if(id==='building'||id==='warehouse'||id==='house'){const w=id==='house'?9: id==='warehouse'?15:12,d=id==='house'?8:id==='warehouse'?12:10,h=id==='house'?5:id==='warehouse'?7:9;box(w,h,d,0,h/2,0,id==='warehouse'?M.dark:M.concrete);box(w+.3,.35,d+.3,0,h+.12,0,M.dark);box(w*.22,h*.43,.16,0,h*.34,d/2+.09,M.dark);for(let floor=1;floor<=(id==='building'?2:0);floor++){const yy=floor*2.8+1.5;for(let x=-w/2+1.5;x<w/2-1;x+=2.6)box(1.15,1.25,.12,x,yy,d/2+.11,M.amber);}box(id==='house'?1.5:2.1,2.4,.18,0,1.2,d/2+.13,M.wood);if(id==='warehouse'){box(4,3.7,.2,0,1.9,d/2+.15,M.metal);for(let x=-1.8;x<=1.8;x+=.6)box(.08,3.6,.12,x,1.9,d/2+.27,M.dark);}}
+ else if(id==='bicycle'){const wheelMat=M.black;for(const x of [-.72,.72]){const wheel=editorMesh(g,new THREE.TorusGeometry(.43,.055,8,24),wheelMat,x,.52,0,Math.PI/2);wheel.rotation.y=Math.PI/2;}const tube=(a,b,r=.045)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A),m=editorMesh(g,new THREE.CylinderGeometry(r,r,v.length(),8),M.metal,...A.clone().add(B).multiplyScalar(.5).toArray());m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());};tube([-.72,.52,0],[-.25,.52,0]);tube([-.25,.52,0],[.05,.95,0]);tube([.05,.95,0],[.72,.52,0]);tube([-.72,.52,0],[.05,.95,0]);tube([.05,.95,0],[.72,.52,0]);tube([-.25,.52,0],[.72,.52,0]);tube([.05,.95,0],[.05,1.12,0]);tube([-.42,.72,0],[-.08,.72,0]);tube([.72,.52,0],[.72,1.03,0]);tube([.45,1.03,0],[.95,1.03,0]);}
+ else if(id==='bench'){box(2.2,.16,.65,0,.65,0,M.wood);box(2.2,.14,.65,0,1.05,0,M.wood);for(const x of [-.82,.82]){box(.12,.65,.14,x,.32,0,M.dark);box(.12,.65,.14,x,.75,-.2,M.dark);}}
+ else if(id==='fence'){box(4,.12,.12,0,.35,0,M.dark);box(4,.12,.12,0,1.8,0,M.dark);for(let x=-1.9;x<=1.9;x+=.38)box(.07,1.5,.08,x,1.08,0,M.metal);for(const x of [-2,2])box(.14,2.1,.14,x,1.05,0,M.dark);}
+ else if(id==='dumpster'){box(2.5,1.55,1.45,0,.85,0,M.green);box(2.62,.14,1.55,0,1.68,0,M.dark);for(const x of [-.85,.85])for(const z of [-.5,.5])cyl(.16,.16,.12,x,.12,z,M.black,12);}
  else if(id==='crate'){box(1.8,1.5,1.5,0,.75,0,M.wood);for(let y=.2;y<1.5;y+=.42)box(1.84,.055,1.55,0,y,0,M.dark);box(1.86,.08,1.58,0,1.48,0,M.wood);}
  else if(id==='barrel'){cyl(.48,.48,1.25,0,.625,0,M.dark,20);for(const y of [.22,.95])cyl(.5,.5,.07,0,y,0,M.metal,20);cyl(.06,.06,.018,.18,1.26,.12,M.black,10);}
  else if(id==='sandbags'){for(let row=0;row<3;row++)for(let i=0;i<3-row;i++)editorMesh(g,new THREE.SphereGeometry(1,12,9),M.sand,(i-(2-row)/2)*.82,.28+row*.47,((row%2)*.16),0,0,0).scale.set(.48,.28,.3);}
@@ -1124,7 +1163,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{editorKeys[e.code]=false;});
 addEventListener('blur',()=>{for(const k in editorKeys)editorKeys[k]=false;});
 $('btnEditor').onclick=editorEnter;$('editorSave').onclick=editorSave;$('editorExit').onclick=editorExit;
-$('editorDuplicate').onclick=editorDuplicate;$('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;for(let i=BOXES.length-1;i>=0;i--)if(BOXES[i].editorOwner===editorSelected)BOXES.splice(i,1);editorSelected.userData.editorCollider=null;editorSelect(null);}};
+$('editorDuplicate').onclick=editorDuplicate;$('editorDelete').onclick=()=>editorDeleteObject(editorSelected);
 $('editorRestore').onclick=()=>{if(confirm('Apagar as alterações salvas e recarregar o cenário original?')){try{localStorage.removeItem(editorStoreKey);localStorage.removeItem('duelo-admin-scene-v1');}catch(e){}location.reload();}};
 $('edXm').onclick=()=>editorNudge('x',-1);$('edXp').onclick=()=>editorNudge('x',1);
 $('edYm').onclick=()=>editorNudge('y',-1);$('edYp').onclick=()=>editorNudge('y',1);
