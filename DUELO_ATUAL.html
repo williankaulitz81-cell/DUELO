@@ -41,6 +41,69 @@ button{cursor:pointer}
 .room .code{font-size:46px;font-weight:800;letter-spacing:.14em;color:var(--sig)}
 .room .lnk{font-size:12px;color:var(--steel);word-break:break-all;margin:4px 0 10px}
 
+/* ---------- identidade visual do menu principal ---------- */
+#menu{isolation:isolate;overflow-y:auto;align-items:center;padding:clamp(18px,4vw,54px);background:linear-gradient(90deg,rgba(7,11,14,.96) 0%,rgba(7,11,14,.82) 48%,rgba(7,11,14,.57) 100%)}
+#menu:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 78% 48%,rgba(255,106,31,.15),transparent 34%),linear-gradient(115deg,transparent 0 57%,rgba(255,255,255,.025) 57.1%,transparent 57.3%),repeating-linear-gradient(0deg,rgba(220,235,240,.035) 0 1px,transparent 1px 54px),repeating-linear-gradient(90deg,rgba(220,235,240,.025) 0 1px,transparent 1px 54px)}
+#menu:after{content:"";position:absolute;z-index:-1;pointer-events:none;right:7%;top:12%;width:min(38vw,480px);aspect-ratio:1;border:1px solid rgba(255,106,31,.18);transform:rotate(45deg);box-shadow:0 0 0 34px rgba(255,255,255,.012),0 0 0 68px rgba(255,255,255,.009)}
+#menu .card{width:min(1160px,100%);max-width:none;margin:0;gap:22px;padding:clamp(20px,3vw,38px);position:relative;border:1px solid rgba(207,224,229,.16);border-left:3px solid var(--sig);background:linear-gradient(115deg,rgba(13,19,23,.94),rgba(13,19,23,.76));box-shadow:0 28px 90px rgba(0,0,0,.42);backdrop-filter:blur(12px)}
+.menuTop{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid rgba(233,238,240,.13)}
+.menuBrand{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.24em}
+.menuMark{width:27px;height:27px;border:2px solid var(--sig);display:grid;place-items:center;color:var(--sig);font-size:13px;transform:rotate(45deg)}
+.menuMark span{transform:rotate(-45deg)}
+.menuStatus{display:flex;align-items:center;gap:8px;color:#b8c4c7;font-size:10px;font-weight:700;letter-spacing:.16em}
+.menuStatus i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px rgba(111,227,176,.75)}
+.menuLayout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:clamp(24px,5vw,72px);align-items:center}
+.menuIntro{padding:14px 0 20px}
+.menuEyebrow{display:flex;align-items:center;gap:10px;color:var(--sig2);font-size:11px;font-weight:800;letter-spacing:.25em;text-transform:uppercase;margin-bottom:20px}
+.menuEyebrow:before{content:"";width:28px;height:2px;background:var(--sig)}
+#menu .title{font-size:clamp(76px,12vw,148px);letter-spacing:-.075em;line-height:.78;text-shadow:0 10px 40px rgba(0,0,0,.35)}
+#menu .title:after{width:1.05em;height:5px;margin-top:22px;box-shadow:0 0 22px rgba(255,106,31,.38)}
+#menu .sub{max-width:39ch;margin-top:24px;color:#a9b7bb;font-size:clamp(14px,1.35vw,17px);line-height:1.65}
+.menuTagline{margin-top:34px;display:flex;align-items:center;gap:12px;color:#74858b;font-size:10px;letter-spacing:.2em;font-weight:700}
+.menuTagline:before{content:"";width:34px;height:1px;background:rgba(255,106,31,.7)}
+.menuControls{padding:22px;background:rgba(3,7,9,.34);border:1px solid rgba(233,238,240,.1)}
+.menuSection{font-size:10px;letter-spacing:.2em;font-weight:800;color:#829298;margin-bottom:15px}
+#mainMenu{gap:9px!important}
+#menu .btn{min-height:52px;border-radius:2px;border-color:rgba(233,238,240,.17);background:rgba(233,238,240,.035);padding:14px 16px;font-size:14px;letter-spacing:.025em}
+#menu .btn small{font-size:11px;color:#8d9da2}
+#menu .btn:hover,#menu .btn:focus-visible{transform:translateX(3px);background:rgba(255,106,31,.12);border-color:var(--sig)}
+#menu .btn.primary{background:var(--sig);color:#180c05;border-color:var(--sig);box-shadow:0 7px 24px rgba(255,106,31,.16)}
+#menu .btn.primary small{color:#43200d}
+#menu .row input{background:rgba(0,0,0,.28);border-color:rgba(233,238,240,.17);font-size:14px;letter-spacing:.18em}
+#menu .opts{justify-content:space-between;padding-top:5px;font-size:11px}
+#menu .opts select{background:#151d21;color:var(--paper);border:1px solid rgba(233,238,240,.2);padding:7px 10px}
+#menu .opts input[type=range]{max-width:46%;accent-color:var(--sig)}
+#menu .status{font-size:12px}
+#menu .keys{grid-template-columns:repeat(6,auto);justify-content:start;align-items:center;gap:8px 13px;padding-top:16px;color:#819096;font-size:10px;border-color:rgba(233,238,240,.12)}
+#menu .keys kbd{font-size:10px;color:#d6dfe1;background:rgba(233,238,240,.07);padding:4px 6px;border:1px solid rgba(233,238,240,.1)}
+#menu .keys span{margin-right:8px}
+@media(max-width:760px){
+ #menu{padding:12px;background:rgba(7,11,14,.91)}
+ #menu .card{padding:18px;gap:16px}
+ .menuLayout{grid-template-columns:1fr;gap:12px}
+ .menuIntro{padding:8px 0 0}
+ #menu .title{font-size:clamp(64px,18vw,100px)}
+ #menu .sub{margin-top:16px;font-size:13px;max-width:48ch}
+ .menuTagline{display:none}
+ .menuControls{padding:15px}
+ #menu .keys{grid-template-columns:repeat(4,auto);gap:7px 9px}
+ #menu .keys span{margin-right:4px}
+}
+@media(max-height:760px) and (min-width:761px){
+ #menu{align-items:flex-start}
+ #menu .card{margin:auto}
+ .menuIntro{padding:0}
+ #menu .title{font-size:clamp(64px,8vw,104px)}
+ #menu .sub{margin-top:15px}
+ .menuTagline{margin-top:18px}
+}
+@media(max-width:420px){
+ #menu .menuTop{align-items:flex-start}
+ .menuStatus{font-size:8px;letter-spacing:.1em}
+ #menu .keys{grid-template-columns:repeat(3,auto)}
+ #menu .btn{font-size:13px;padding:12px}
+}
+
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none}
 #crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
@@ -142,32 +205,45 @@ setTimeout(function(){if(!window.__duelReady){var s=document.getElementById('sta
 
 <div id="menu" class="panel">
   <div class="card">
-    <h1 class="title">DUELO</h1>
-    <p class="sub">Escolha seu modo de combate. Entre na arena PvP ou enfrente ondas de zumbis em uma experiência de sobrevivência.</p>
-    <div id="mainMenu" style="display:flex;flex-direction:column;gap:10px">
-      <button class="btn primary" id="btnHost">Criar sala <small>1v1 online por link</small></button>
-      <div class="row"><input id="codeIn" maxlength="5" placeholder="CÓDIGO" autocomplete="off"><button class="btn" id="btnJoin">Entrar</button></div>
-      <button class="btn" id="btnBot">Treino contra bot <small>offline</small></button>
-      <button class="btn" id="btnZombies">Modo zumbis <small>sobreviva às ondas · offline</small></button>
-      <label class="opts">Dificuldade do bot <select id="diff"><option value="0">Fácil</option><option value="1" selected>Normal</option><option value="2">Difícil</option></select></label>
-      <label class="opts">Sensibilidade <input type="range" id="sens" min="1" max="10" value="5"></label>
+    <div class="menuTop">
+      <div class="menuBrand"><span class="menuMark"><span>D</span></span> DUELO // COMBAT SYSTEM</div>
+      <div class="menuStatus"><i></i> SISTEMA OPERACIONAL <span>·</span> BUILD 03</div>
     </div>
-    <div id="roomBox" class="room hidden">
-      <div style="font-size:13px;color:var(--steel)">Código da sala</div>
-      <div class="code" id="roomCode">-----</div>
-      <div class="lnk" id="roomLink"></div>
-      <div class="row"><button class="btn" id="btnCopy">Copiar link</button><button class="btn" id="btnCancel">Cancelar</button></div>
+    <div class="menuLayout">
+      <section class="menuIntro">
+        <div class="menuEyebrow">ARENA DE COMBATE · PVP</div>
+        <h1 class="title">DUELO</h1>
+        <p class="sub">Entre na arena. Enfrente outros jogadores, teste suas habilidades contra a inteligência artificial ou sobreviva às ondas de inimigos.</p>
+        <div class="menuTagline">SEM RESPAWN NA SUA HONRA. SÓ HABILIDADE.</div>
+      </section>
+      <section class="menuControls">
+        <div class="menuSection">SELECIONE O MODO DE JOGO</div>
+        <div id="mainMenu" style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn primary" id="btnHost">Criar sala <small>1v1 online por link</small></button>
+          <div class="row"><input id="codeIn" maxlength="5" placeholder="CÓDIGO" autocomplete="off"><button class="btn" id="btnJoin">Entrar</button></div>
+          <button class="btn" id="btnBot">Treino contra bot <small>offline</small></button>
+          <button class="btn" id="btnZombies">Modo zumbis <small>sobreviva às ondas · offline</small></button>
+          <label class="opts">Dificuldade do bot <select id="diff"><option value="0">Fácil</option><option value="1" selected>Normal</option><option value="2">Difícil</option></select></label>
+          <label class="opts">Sensibilidade <input type="range" id="sens" min="1" max="10" value="5"></label>
+        </div>
+        <div id="roomBox" class="room hidden">
+          <div style="font-size:13px;color:var(--steel)">Código da sala</div>
+          <div class="code" id="roomCode">-----</div>
+          <div class="lnk" id="roomLink"></div>
+          <div class="row"><button class="btn" id="btnCopy">Copiar link</button><button class="btn" id="btnCancel">Cancelar</button></div>
+        </div>
+        <div class="status" id="status"></div>
+      </section>
     </div>
-    <div class="status" id="status"></div>
     <div class="keys">
       <kbd>W A S D</kbd><span>mover</span>
       <kbd>Shift</kbd><span>correr</span>
-      <kbd>Espaço</kbd><span>pular (caixas de 1 m dá para subir)</span>
+      <kbd>Espaço</kbd><span>pular</span>
       <kbd>C</kbd><span>agachar</span>
-      <kbd>Mouse</kbd><span>mirar e atirar; botão direito aproxima a mira</span>
-      <kbd>1 · 2 · 3 · Roda</kbd><span>rifle, pistola e escopeta</span>
+      <kbd>Mouse</kbd><span>mirar / atirar</span>
+      <kbd>1 · 2 · 3</kbd><span>trocar arma</span>
       <kbd>R</kbd><span>recarregar</span>
-      <kbd>Esc</kbd><span>soltar o cursor</span>
+      <kbd>Esc</kbd><span>liberar cursor</span>
     </div>
   </div>
 </div>
