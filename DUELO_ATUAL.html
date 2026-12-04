@@ -292,7 +292,7 @@ const QUALITY = ['low','med','high'].includes(params.get('q')) ? params.get('q')
 const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const PREFIX = 'duelo-arena-';
 const GOAL = 10;
-const STAND_H = 1.7, CROUCH_H = 1.0, RADIUS = 0.35, ARENA = 38, WORLD_BOUNDS = 106;
+const STAND_H = 1.7, CROUCH_H = 1.0, RADIUS = 0.35, ARENA = 38, WORLD_BOUNDS = 108;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
@@ -494,7 +494,10 @@ function buildWorld() {
   addBox(0, -ARENA - .5, ARENA * 2 + 2, WH, 1, matWall);
   addBox(0, ARENA + .5, ARENA * 2 + 2, WH, 1, matWall);
   addBox(-ARENA - .5, 0, 1, WH, ARENA * 2, matWall);
-  // Abertura central para o acesso de veículos; o portão fecha o vão.\n  addBox(ARENA + .5, -22, 1, WH, 32, matWall);\n  addBox(ARENA + .5, 22, 1, WH, 32, matWall);\n  addBox(ARENA + .5, 0, 1, .45, 12, matWall, 6.55);
+  // Abertura central para o acesso de veículos; o portão fecha o vão.
+  addBox(ARENA + .5, -22, 1, WH, 32, matWall);
+  addBox(ARENA + .5, 22, 1, WH, 32, matWall);
+  addBox(ARENA + .5, 0, 1, .45, 12, matWall, 6.55);
 
   addBox(0, 0, 10, 1.0, 10, matConcrete);          // plataforma central
   addBox(0, 0, 4, 2.0, 4, matMetal);               // bloco alto central (sobe pela plataforma)
@@ -614,6 +617,18 @@ function buildExterior(){
  const lineMat=new THREE.MeshBasicMaterial({color:0xe8dfbd});
  for(let x=43;x<106;x+=8)flatPlane(x,0,3.5,.13,lineMat,.032);
  for(const z of [-5.55,5.55])flatPlane(75,z,74,.12,lineMat,.032);
+ // Meio-fio elevado separa asfalto e passeio, com colisão real.
+ const curbMat=new THREE.MeshStandardMaterial({color:0x727b7d,roughness:.92});
+ for(const z of [-6.35,6.35])addBox(75,z,74,.24,.42,curbMat);
+ // Faixas de retenção, lombada baixa e placas de drenagem.
+ for(const x of [46,104])flatPlane(x,0,.22,11.2,lineMat,.045);
+ const bumpMat=new THREE.MeshStandardMaterial({color:0x333b3e,roughness:.82});
+ for(let i=0;i<9;i++)addBox(84,-5.05+i*1.26,.22,.10,.72,bumpMat,.035);
+ const drainMat=new THREE.MeshStandardMaterial({color:0x252c2f,metalness:.65,roughness:.55});
+ for(const x of [59,91]){const cover=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.055,32),drainMat);cover.position.set(x,.055,5.05);cover.receiveShadow=true;scene.add(cover);for(let k=0;k<12;k++){const slot=new THREE.Mesh(new THREE.BoxGeometry(.07,.018,.82),frameMat);slot.position.set(x,.09,5.05);slot.rotation.y=k*Math.PI/6;scene.add(slot);}}
+ const manhole=new THREE.MeshStandardMaterial({color:0x41494b,metalness:.72,roughness:.68});
+ for(const [x,z] of [[69,-2.7],[96,2.8]]){const ring=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.07,32),manhole);ring.position.set(x,.06,z);scene.add(ring);const disk=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.075,32),drainMat);disk.position.set(x,.095,z);scene.add(disk);for(let k=0;k<8;k++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.72,.025,.035),frameMat);rib.position.set(x,.14,z);rib.rotation.y=k*Math.PI/4;scene.add(rib);}}
+
  for(let i=0;i<7;i++)flatPlane(42+i*.55,0,.25,10,lineMat,.04);
  for(let i=0;i<5;i++){flatPlane(63+i*3.1,-14,2.1,.16,lineMat,.03);flatPlane(63+i*3.1,-23,2.1,.16,lineMat,.03);}
  const bldgMat=new THREE.MeshStandardMaterial({color:0x59666a,roughness:.88,metalness:.12});
@@ -623,7 +638,7 @@ function buildExterior(){
  addBox(53,27,9,3.6,10,bldgMat);addBox(53,27,9.4,.3,10.4,roofMat2,3.6);
  const glass=new THREE.MeshStandardMaterial({color:0x8dbac5,metalness:.45,roughness:.18,emissive:0x14252b});
  for(const x of [73,79,85]){const win=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,.08),glass);win.position.set(x,-21.8,6.02);scene.add(win);}
- const booth=new THREE.Mesh(new THREE.BoxGeometry(4,2.8,4),bldgMat);booth.position.set(45,1.4,-15);scene.add(booth);
+ const booth=new THREE.Mesh(new THREE.BoxGeometry(4,2.8,4),bldgMat);booth.position.set(45,1.4,-15);booth.castShadow=true;booth.receiveShadow=true;scene.add(booth);BOXES.push({x0:42.9,x1:47.1,y0:0,y1:2.8,z0:-17.1,z1:-12.9});
  const boothGlass=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.1,.08),glass);boothGlass.position.set(45,1.9,-12.94);scene.add(boothGlass);
  const frameMat=new THREE.MeshStandardMaterial({color:0x263238,metalness:.78,roughness:.42});
  for(const z of [-6.15,6.15]){const post=new THREE.Mesh(new THREE.BoxGeometry(.65,7,.65),frameMat);post.position.set(38.45,3.5,z);post.castShadow=true;scene.add(post);}
@@ -635,12 +650,16 @@ function buildExterior(){
  const reader=new THREE.Mesh(new THREE.BoxGeometry(.28,1.25,.18),frameMat);reader.position.set(40,1.35,-7.2);scene.add(reader);
  const led=new THREE.Mesh(new THREE.BoxGeometry(.08,.16,.04),matAmber);led.position.set(39.84,1.65,-7.08);scene.add(led);
  const fenceMat=new THREE.MeshStandardMaterial({color:0x536267,metalness:.72,roughness:.55});
- for(let x=43;x<=105;x+=4)for(const z of [-55,55]){const p=new THREE.Mesh(new THREE.BoxGeometry(.13,2.5,.13),fenceMat);p.position.set(x,1.25,z);scene.add(p);}
- for(const z of [-55,55]){const rail=new THREE.Mesh(new THREE.BoxGeometry(64,.12,.12),fenceMat);rail.position.set(74,2.15,z);scene.add(rail);const low=rail.clone();low.position.y=.55;scene.add(low);}
+ for(let x=43;x<=105;x+=4)for(const z of [-55,55]){const p=new THREE.Mesh(new THREE.BoxGeometry(.13,2.5,.13),fenceMat);p.position.set(x,1.25,z);p.castShadow=true;scene.add(p);BOXES.push({x0:x-.18,x1:x+.18,y0:0,y1:2.5,z0:z-.18,z1:z+.18});}
+ for(const z of [-55,55]){const rail=new THREE.Mesh(new THREE.BoxGeometry(64,.12,.12),fenceMat);rail.position.set(74,2.15,z);scene.add(rail);const low=rail.clone();low.position.y=.55;scene.add(low);BOXES.push({x0:42,x1:106,y0:.48,y1:2.22,z0:z-.18,z1:z+.18});}
  addBox(108,0,.7,3,112,fenceMat);addBox(75,-57,66,3,.7,fenceMat);addBox(75,57,66,3,.7,fenceMat);
  const trunkMat=new THREE.MeshStandardMaterial({color:0x55402d,roughness:1});
  const leafMats=[0x31533a,0x3d6242,0x496b45].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
- for(const [x,z] of [[60,-39],[69,-42],[91,-39],[103,-36],[58,39],[70,43],[91,40],[103,38]]){addBox(x,z,.7,3,.7,trunkMat);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.3,1),leafMats[Math.floor(rnd(0,3))]);crown.position.set(x,4.1,z);crown.scale.set(1,1.15,1);crown.castShadow=true;scene.add(crown);}
+ for(const [x,z] of [[60,-39],[69,-42],[91,-39],[103,-36],[58,39],[70,43],[91,40],[103,38]]){
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,3.5,12),trunkMat);trunk.position.set(x,1.75,z);trunk.castShadow=true;scene.add(trunk);BOXES.push({x0:x-.42,x1:x+.42,y0:0,y1:3.4,z0:z-.42,z1:z+.42});
+  for(const side of [-1,1]){const branch=new THREE.Mesh(new THREE.CylinderGeometry(.09,.15,1.5,8),trunkMat);branch.position.set(x+side*.62,3.1,z);branch.rotation.z=side*.55;branch.castShadow=true;scene.add(branch);}
+  const crownMat=leafMats[Math.floor(rnd(0,3))];for(const [ox,oy,oz,sc] of [[0,4.35,0,1.35],[-.95,3.95,.15,.95],[.9,4.1,-.1,1.05],[.15,5.1,.2,.92]]){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35,1),crownMat);crown.position.set(x+ox,oy,z+oz);crown.scale.set(sc,sc*1.05,sc);crown.castShadow=true;crown.receiveShadow=true;scene.add(crown);}
+ }
  const poleMat=new THREE.MeshStandardMaterial({color:0x263238,metalness:.72,roughness:.48});
  for(const x of [58,78,98]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,7,10),poleMat);pole.position.set(x,3.5,8);scene.add(pole);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.7,.12,.14),poleMat);arm.position.set(x+.7,6.7,8);scene.add(arm);const bulb=new THREE.Mesh(new THREE.BoxGeometry(.8,.09,.35),matWhiteGlow);bulb.position.set(x+1.25,6.58,8);scene.add(bulb);}
  function makeCar(color=0x34434a){
@@ -653,7 +672,11 @@ function buildExterior(){
   for(const x of [-.93,.93])for(const z of [-.35,.83]){const w=new THREE.Mesh(new THREE.BoxGeometry(.045,.58,.78),windowMat);w.position.set(x,1.67,z);g.add(w);}
   const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.42,.22,.2),darkCar);bumper.position.set(0,.58,-2.18);g.add(bumper);
   const wheels=[];for(const x of [-1.18,1.18])for(const z of [-1.35,1.35]){const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,16),darkCar);tire.rotation.z=Math.PI/2;tire.position.set(x,.52,z);tire.castShadow=true;g.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.3,12),frameMat);hub.rotation.z=Math.PI/2;hub.position.copy(tire.position);g.add(hub);wheels.push(tire);}
-  const headMat=new THREE.MeshBasicMaterial({color:0xffe9b5});for(const x of [-.78,.78]){const h=new THREE.Mesh(new THREE.BoxGeometry(.48,.18,.05),headMat);h.position.set(x,1.05,-2.14);g.add(h);}
+  const headMat=new THREE.MeshBasicMaterial({color:0xffe9b5}),tailMat=new THREE.MeshBasicMaterial({color:0xc83228});for(const x of [-.78,.78]){const h=new THREE.Mesh(new THREE.BoxGeometry(.48,.18,.05),headMat);h.position.set(x,1.05,-2.14);g.add(h);const t=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.06),tailMat);t.position.set(x,1.03,2.14);g.add(t);}
+  const grille=new THREE.Mesh(new THREE.BoxGeometry(1.05,.34,.055),darkCar);grille.position.set(0,.91,-2.16);g.add(grille);
+  for(let k=0;k<5;k++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.92,.025,.025),frameMat);bar.position.set(0,.79+k*.055,-2.2);g.add(bar);}
+  for(const x of [-1.08,1.08]){const mirror=new THREE.Mesh(new THREE.BoxGeometry(.28,.16,.28),paint);mirror.position.set(x,1.78,-.62);g.add(mirror);const handle=new THREE.Mesh(new THREE.BoxGeometry(.22,.045,.035),frameMat);handle.position.set(x*.91,1.18,.42);g.add(handle);}
+  const roofRack=new THREE.Mesh(new THREE.BoxGeometry(1.45,.07,1.45),frameMat);roofRack.position.set(0,2.12,.25);g.add(roofRack);
   g.userData.wheels=wheels;return g;
  }
  const suv=makeCar(0x3c4a4d);suv.position.set(54,0,0);suv.rotation.y=-Math.PI/2;scene.add(suv);WORLD.car=suv;
