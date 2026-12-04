@@ -692,7 +692,86 @@ function decorate() {
   // Sem caixotes aleatórios no miolo: as rotas e salas ficam livres para combate.
   scene.children.forEach(o => { if (o.isPointLight && o.parent === scene) { o.userData.base = o.intensity; o.userData.dip = 0; lampLights.push(o); } });
 }
+
 decorate();
+
+/* ---------- biblioteca local CC0: reforço visual e coberturas da arena ---------- */
+const LOCAL_ARENA_ASSETS = [
+  {id:'k-city-industrial-building-a', scale:13, x:-54, z:-20, ry:0, collider:false},
+  {id:'k-city-industrial-building-d', scale:13, x:54, z:20, ry:Math.PI, collider:false},
+  {id:'k-car-delivery', scale:6.8, x:-25, z:7, ry:Math.PI/2, collider:true},
+  {id:'k-car-suv', scale:6.8, x:25, z:-7, ry:-Math.PI/2, collider:true},
+  {id:'k-car-sedan', scale:6.5, x:0, z:29, ry:Math.PI, collider:true},
+  {id:'k-survival-barrel', scale:1.8, x:-19, z:21, ry:0, collider:true},
+  {id:'k-survival-barrel-open', scale:1.8, x:19, z:-21, ry:0, collider:true},
+  {id:'k-furniture-cardboardboxclosed', scale:1.9, x:-21, z:-22, ry:.3, collider:true},
+  {id:'k-furniture-cardboardboxclosed', scale:1.9, x:21, z:22, ry:-.3, collider:true},
+  {id:'k-mini-forest-rocks-high', scale:3.6, x:-48, z:28, ry:.4, collider:false},
+  {id:'k-mini-forest-rocks-low', scale:3.2, x:48, z:-28, ry:-.5, collider:false},
+  {id:'k-mini-forest-tree', scale:7.5, x:-58, z:38, ry:.2, collider:false},
+  {id:'k-mini-forest-tree-high', scale:8, x:58, z:-38, ry:-.2, collider:false}
+];
+const loadedArenaAssetIds = new Set();
+async function loadLocalArenaAssets(){
+  const loader = new GLTFLoader();
+  const jobs = LOCAL_ARENA_ASSETS.map(async (spec, index) => {
+    const key = spec.id + ':' + index;
+    if (loadedArenaAssetIds.has(key)) return;
+    loadedArenaAssetIds.add(key);
+    try {
+      const gltf = await loader.loadAsync('./assets/models/library/' +
+        (spec.id.startsWith('k-city-') ? 'buildings/' :
+         spec.id.startsWith('k-car-') ? 'vehicles/' :
+         spec.id.startsWith('k-mini-forest-') ? 'nature/' : 'props/') + spec.id + '.glb');
+      const model = gltf.scene || gltf.scenes[0];
+      if (!model) throw new Error('Modelo GLB sem cena');
+      model.name = 'DUELO Asset · ' + spec.id;
+      model.userData.dueloAssetId = spec.id;
+      model.traverse(node => {
+        if (node.isMesh) {
+          node.castShadow = true;
+          node.receiveShadow = true;
+          if (node.material) {
+            const mats = Array.isArray(node.material) ? node.material : [node.material];
+            mats.forEach(mat => { if (mat.map) mat.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); });
+          }
+        }
+      });
+      let bounds = new THREE.Box3().setFromObject(model);
+      const size = bounds.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      if (!Number.isFinite(maxDim) || maxDim < .001) throw new Error('Dimensão inválida');
+      model.scale.setScalar(spec.scale / maxDim);
+      model.rotation.y = spec.ry || 0;
+      model.updateMatrixWorld(true);
+      bounds.setFromObject(model);
+      const center = bounds.getCenter(new THREE.Vector3());
+      model.position.x += spec.x - center.x;
+      model.position.z += spec.z - center.z;
+      model.position.y -= bounds.min.y;
+      model.updateMatrixWorld(true);
+      scene.add(model);
+      if (spec.collider) {
+        bounds.setFromObject(model);
+        const pad = spec.id.startsWith('k-car-') ? .22 : .08;
+        BOXES.push({
+          x0: bounds.min.x + pad, x1: bounds.max.x - pad,
+          y0: Math.max(0, bounds.min.y), y1: Math.max(.6, bounds.max.y - .04),
+          z0: bounds.min.z + pad, z1: bounds.max.z - pad,
+          mesh: model, assetId: spec.id
+        });
+      }
+    } catch (error) {
+      loadedArenaAssetIds.delete(key);
+      console.warn('[DUELO] Asset local não carregou:', spec.id, error);
+    }
+  });
+  await Promise.all(jobs);
+  console.info('[DUELO] Biblioteca local carregada:', loadedArenaAssetIds.size, '/', LOCAL_ARENA_ASSETS.length);
+}
+loadLocalArenaAssets();
+
+/* ---------- arquitetura industrial extra: painéis, reforços e detalhes de manutenção ---------- */
 
 /* ---------- arquitetura industrial extra: painéis, reforços e detalhes de manutenção ---------- */
 function addDetailBox(x, y, z, w, h, d, material, rotY = 0) {
