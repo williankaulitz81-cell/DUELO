@@ -887,22 +887,67 @@ function setWeapon(i) {
 
 /* ---------- inimigo (remoto ou bot) ---------- */
 const E = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: RADIUS, h: STAND_H, onGround: true, blocked: false, yaw: 0, pitch: 0, tx: 0, ty: 0, tz: 0, tyaw: 0, crouch: false, alive: false, has: false, flashT: 0 };
-const enemyMat = new THREE.MeshStandardMaterial({ color: 0x8c3a24, roughness: .75, metalness: .1 });
-const enemyDark = new THREE.MeshStandardMaterial({ color: 0x1a1d1f, roughness: .7, metalness: .3 });
-const enemyVisor = new THREE.MeshBasicMaterial({ color: 0xff7a2a });
-const enemyG = new THREE.Group();
-(function buildEnemy() {
-  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; enemyG.add(m); return m; };
-  add(new THREE.BoxGeometry(.24, .85, .3), enemyDark, -.15, .42, 0); add(new THREE.BoxGeometry(.24, .85, .3), enemyDark, .15, .42, 0);
-  add(new THREE.BoxGeometry(.62, .62, .36), enemyMat, 0, 1.15, 0);
-  add(new THREE.SphereGeometry(.2, 14, 10), enemyDark, 0, 1.5, 0);
-  add(new THREE.BoxGeometry(.2, .06, .05), enemyVisor, 0, 1.52, -.17);
-  const armL = add(new THREE.BoxGeometry(.12, .12, .5), enemyMat, .3, 1.15, -.2), armR = add(new THREE.BoxGeometry(.12, .12, .5), enemyMat, -.2, 1.12, -.25);
-  add(new THREE.BoxGeometry(.07, .1, .6), enemyDark, .08, 1.12, -.5);
-  E.flash = mkFlash(.4); E.flash.position.set(.08, 1.14, -.85); enemyG.add(E.flash);
-  enemyG.userData = { armL, armR };
-})();
-enemyG.visible = false; scene.add(enemyG);
+/* ---------- personagem tático 3D ---------- */
+const avatarMats = {
+ fabric:new THREE.MeshStandardMaterial({color:0x202a2d,roughness:.92}),
+ fabric2:new THREE.MeshStandardMaterial({color:0x303b3e,roughness:.88}),
+ armor:new THREE.MeshStandardMaterial({color:0x394347,roughness:.78,metalness:.12}),
+ dark:new THREE.MeshStandardMaterial({color:0x11191c,roughness:.8,metalness:.18}),
+ skin:new THREE.MeshStandardMaterial({color:0x76513d,roughness:.9}),
+ visor:new THREE.MeshStandardMaterial({color:0x101b20,roughness:.22,metalness:.55}),
+ lens:new THREE.MeshStandardMaterial({color:0xff8a36,emissive:0x8b2d08,emissiveIntensity:.45}),
+ metal:new THREE.MeshStandardMaterial({color:0x687477,roughness:.38,metalness:.72})
+};
+function buildCombatant(showHead=true,showArms=true) {
+ const root=new THREE.Group();
+ const make=(p,g,mat,x,y,z)=>{const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m;};
+ const torso=new THREE.Group();torso.position.y=.98;root.add(torso);
+ make(torso,new THREE.BoxGeometry(.56,.64,.32),avatarMats.fabric,0,0,0);
+ make(torso,new THREE.BoxGeometry(.62,.48,.37),avatarMats.armor,0,.015,-.025);
+ make(torso,new THREE.BoxGeometry(.22,.52,.035),avatarMats.dark,0,.015,-.218);
+ make(torso,new THREE.BoxGeometry(.64,.09,.38),avatarMats.dark,0,-.27,0);
+ for(const side of [-1,1]){
+  make(torso,new THREE.BoxGeometry(.13,.2,.12),avatarMats.dark,side*.2,-.08,-.22);
+  make(torso,new THREE.BoxGeometry(.09,.14,.08),avatarMats.metal,side*.22,.17,-.22);
+  make(torso,new THREE.BoxGeometry(.13,.17,.15),avatarMats.fabric2,side*.34,.22,0);
+ }
+ make(torso,new THREE.BoxGeometry(.36,.42,.18),avatarMats.dark,0,.1,.22);
+ const head=new THREE.Group();head.position.set(0,1.55,0);root.add(head);
+ make(head,new THREE.SphereGeometry(.18,14,12),avatarMats.skin,0,0,0);
+ make(head,new THREE.SphereGeometry(.205,14,10),avatarMats.dark,0,.065,.015);
+ make(head,new THREE.BoxGeometry(.31,.105,.27),avatarMats.fabric2,0,.16,-.005);
+ make(head,new THREE.BoxGeometry(.29,.075,.035),avatarMats.visor,0,.015,-.177);
+ make(head,new THREE.BoxGeometry(.17,.025,.018),avatarMats.lens,0,.018,-.198);
+ head.visible=showHead;
+ const legs=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.16,.72,0);root.add(leg);
+  make(leg,new THREE.BoxGeometry(.21,.43,.23),avatarMats.fabric,0,-.22,0);
+  make(leg,new THREE.BoxGeometry(.225,.13,.245),avatarMats.dark,0,-.43,-.015);
+  make(leg,new THREE.BoxGeometry(.18,.39,.2),avatarMats.fabric2,0,-.67,.015);
+  make(leg,new THREE.BoxGeometry(.2,.12,.31),avatarMats.dark,0,-.87,-.055);
+  legs.push(leg);
+ }
+ const arms=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.35,1.27,-.015);torso.add(arm);
+  make(arm,new THREE.BoxGeometry(.17,.38,.2),avatarMats.fabric2,side*.025,-.19,-.015);
+  make(arm,new THREE.BoxGeometry(.19,.13,.21),avatarMats.armor,side*.025,-.39,-.025);
+  make(arm,new THREE.BoxGeometry(.145,.34,.17),avatarMats.fabric,side*.015,-.58,-.09);
+  make(arm,new THREE.SphereGeometry(.095,10,8),avatarMats.dark,side*.015,-.77,-.16);
+  arms.push(arm);
+ }
+ const rifle=new THREE.Group();rifle.position.set(.11,.38,-.36);torso.add(rifle);
+ make(rifle,new THREE.BoxGeometry(.12,.13,.55),avatarMats.dark,0,0,-.12);
+ make(rifle,new THREE.BoxGeometry(.075,.075,.38),avatarMats.metal,0,.065,-.2);
+ make(rifle,new THREE.BoxGeometry(.09,.2,.12),avatarMats.fabric,0,-.13,-.02);
+ make(rifle,new THREE.CylinderGeometry(.025,.025,.28,8),avatarMats.dark,0,.025,-.48).rotation.x=Math.PI/2;
+ rifle.visible=showArms;arms.forEach(a=>a.visible=showArms);
+ return {root,legs,arms,head,torso,rifle};
+}
+const enemyRig=buildCombatant(true,true),enemyG=enemyRig.root;
+const localRig=buildCombatant(false,false),localG=localRig.root;
+scene.add(enemyG,localG);enemyG.visible=false;localG.visible=false;
 
 /* ---------- efeitos: tracers, faíscas, marcas de tiro (pools fixos) ---------- */
 const tracerGeo = new THREE.CylinderGeometry(.018, .018, 1, 5);
@@ -1286,11 +1331,23 @@ function placeCamera(dt, mv) {
   gunRoot.rotation.y = lerp(gunRoot.rotation.y, clamp(-swayX * .0012, -.07, .07) + (P.sprint ? -.25 : 0) + reloadTurn * .12, Math.min(1, 10 * dt));
   swayX *= Math.max(0, 1 - 9 * dt);
 }
+function animateCombatant(rig,speed,dt,crouch,alive) {
+ const stride=alive?Math.min(1,speed/5.5):0,swing=Math.sin(performance.now()*.009)*stride*.62;
+ rig.legs[0].rotation.x=swing;rig.legs[1].rotation.x=-swing;
+ rig.arms[0].rotation.x=-.18-swing*.28;rig.arms[1].rotation.x=-.2+swing*.28;
+ rig.torso.position.y=crouch?.78:.98;rig.torso.rotation.x=crouch?.16:0;
+ rig.head.position.y=crouch?1.35:1.55;
+}
 function updateEnemy(dt) {
-  if (mode === 'bot') updateBot(dt);
-  else if (E.has) { const k = 1 - Math.exp(-14 * dt); E.x += (E.tx - E.x) * k; E.y += (E.ty - E.y) * k; E.z += (E.tz - E.z) * k; E.yaw += angDiff(E.yaw, E.tyaw) * k; }
-  E.h = E.crouch ? CROUCH_H : STAND_H;
-  enemyG.visible = E.alive && E.has; enemyG.position.set(E.x, E.y, E.z); enemyG.rotation.y = E.yaw; enemyG.scale.y = E.crouch ? .6 : 1;
+ if(mode==='bot')updateBot(dt);
+ else if(E.has){const k=1-Math.exp(-14*dt);E.x+=(E.tx-E.x)*k;E.y+=(E.ty-E.y)*k;E.z+=(E.tz-E.z)*k;E.yaw+=angDiff(E.yaw,E.tyaw)*k;}
+ E.h=E.crouch?CROUCH_H:STAND_H;
+ const es=Math.hypot(E.x-(E._px??E.x),E.z-(E._pz??E.z))/Math.max(dt,.001);E._px=E.x;E._pz=E.z;
+ enemyG.visible=E.alive&&E.has;enemyG.position.set(E.x,E.y,E.z);enemyG.rotation.y=E.yaw;
+ animateCombatant(enemyRig,es,dt,E.crouch,E.alive);
+ const ps=Math.hypot(P.vx,P.vz);localG.visible=inGame&&P.alive;
+ localG.position.set(P.x,P.y,P.z);localG.rotation.y=P.yaw;
+ animateCombatant(localRig,ps,dt,P.crouch,P.alive);
 }
 
 /* ---------- fluxo do jogo ---------- */
