@@ -654,14 +654,29 @@ function buildExterior(){
  for(const z of [-55,55]){const rail=new THREE.Mesh(new THREE.BoxGeometry(64,.12,.12),fenceMat);rail.position.set(74,2.15,z);scene.add(rail);const low=rail.clone();low.position.y=.55;scene.add(low);BOXES.push({x0:42,x1:106,y0:.48,y1:2.22,z0:z-.18,z1:z+.18});}
  addBox(108,0,.7,3,112,fenceMat);addBox(75,-57,66,3,.7,fenceMat);addBox(75,57,66,3,.7,fenceMat);
  const trunkMat=new THREE.MeshStandardMaterial({color:0x55402d,roughness:1});
+ const barkBand=new THREE.MeshStandardMaterial({color:0x382b22,roughness:1});
  const leafMats=[0x31533a,0x3d6242,0x496b45].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
  for(const [x,z] of [[60,-39],[69,-42],[91,-39],[103,-36],[58,39],[70,43],[91,40],[103,38]]){
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,3.5,12),trunkMat);trunk.position.set(x,1.75,z);trunk.castShadow=true;scene.add(trunk);BOXES.push({x0:x-.42,x1:x+.42,y0:0,y1:3.4,z0:z-.42,z1:z+.42});
+  const root=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,.22,10),trunkMat);root.position.set(x,.11,z);root.castShadow=true;scene.add(root);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,3.5,12),trunkMat);trunk.position.set(x,1.75,z);trunk.castShadow=true;scene.add(trunk);BOXES.push({x0:x-.48,x1:x+.48,y0:0,y1:3.4,z0:z-.48,z1:z+.48});
   for(const side of [-1,1]){const branch=new THREE.Mesh(new THREE.CylinderGeometry(.09,.15,1.5,8),trunkMat);branch.position.set(x+side*.62,3.1,z);branch.rotation.z=side*.55;branch.castShadow=true;scene.add(branch);}
-  const crownMat=leafMats[Math.floor(rnd(0,3))];for(const [ox,oy,oz,sc] of [[0,4.35,0,1.35],[-.95,3.95,.15,.95],[.9,4.1,-.1,1.05],[.15,5.1,.2,.92]]){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35,1),crownMat);crown.position.set(x+ox,oy,z+oz);crown.scale.set(sc,sc*1.05,sc);crown.castShadow=true;crown.receiveShadow=true;scene.add(crown);}
+  const crownMat=leafMats[Math.floor(rnd(0,3))];
+  for(const [ox,oy,oz,sx,sy,sz] of [[0,4.25,0,1.25,1.05,1.2],[-.92,4.0,.16,.92,.88,.9],[.88,4.12,-.12,1.02,.92,1.0],[.12,5.02,.18,.84,.86,.82],[-.25,3.72,-.58,.78,.68,.8]]){
+   const crown=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),crownMat);crown.position.set(x+ox,oy,z+oz);crown.scale.set(sx,sy,sz);crown.castShadow=true;crown.receiveShadow=true;scene.add(crown);
+  }
+  for(const side of [-1,1]){const branchTip=new THREE.Mesh(new THREE.ConeGeometry(.18,.62,7),leafMats[(Math.floor(rnd(0,3))+1)%3]);branchTip.position.set(x+side*.88,3.65,z+.08);branchTip.rotation.z=side*.22;scene.add(branchTip);}
  }
  const poleMat=new THREE.MeshStandardMaterial({color:0x263238,metalness:.72,roughness:.48});
- for(const x of [58,78,98]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,7,10),poleMat);pole.position.set(x,3.5,8);scene.add(pole);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.7,.12,.14),poleMat);arm.position.set(x+.7,6.7,8);scene.add(arm);const bulb=new THREE.Mesh(new THREE.BoxGeometry(.8,.09,.35),matWhiteGlow);bulb.position.set(x+1.25,6.58,8);scene.add(bulb);}
+ for(const x of [58,78,98]){
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.42,.32,12),frameMat);base.position.set(x,.16,8);base.castShadow=true;scene.add(base);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,7,12),poleMat);pole.position.set(x,3.5,8);pole.castShadow=true;scene.add(pole);
+  BOXES.push({x0:x-.25,x1:x+.25,y0:0,y1:6.9,z0:7.75,z1:8.25});
+  const brace=new THREE.Mesh(new THREE.BoxGeometry(.75,.1,.12),poleMat);brace.position.set(x+.38,6.28,8);scene.add(brace);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.7,.14,.18),poleMat);arm.position.set(x+.7,6.7,8);arm.castShadow=true;scene.add(arm);
+  const housing=new THREE.Mesh(new THREE.BoxGeometry(1.05,.22,.52),frameMat);housing.position.set(x+1.22,6.52,8);housing.castShadow=true;scene.add(housing);
+  const bulb=new THREE.Mesh(new THREE.BoxGeometry(.82,.045,.34),matWhiteGlow);bulb.position.set(x+1.22,6.38,8);scene.add(bulb);
+  const lampLight=new THREE.PointLight(0xffdca5,8,16,2);lampLight.position.set(x+1.22,6.15,8);scene.add(lampLight);
+ }
  function makeCar(color=0x34434a){
   const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,metalness:.62,roughness:.34}),darkCar=new THREE.MeshStandardMaterial({color:0x151b1e,metalness:.25,roughness:.58}),windowMat=new THREE.MeshStandardMaterial({color:0x8caeb8,metalness:.5,roughness:.16,transparent:true,opacity:.82});
   const body=new THREE.Mesh(new THREE.BoxGeometry(2.35,.78,4.25),paint);body.position.y=.9;body.castShadow=true;g.add(body);
@@ -671,7 +686,14 @@ function buildExterior(){
   const rear=windshield.clone();rear.position.z=1.27;rear.rotation.x=.16;g.add(rear);
   for(const x of [-.93,.93])for(const z of [-.35,.83]){const w=new THREE.Mesh(new THREE.BoxGeometry(.045,.58,.78),windowMat);w.position.set(x,1.67,z);g.add(w);}
   const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.42,.22,.2),darkCar);bumper.position.set(0,.58,-2.18);g.add(bumper);
-  const wheels=[];for(const x of [-1.18,1.18])for(const z of [-1.35,1.35]){const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,16),darkCar);tire.rotation.z=Math.PI/2;tire.position.set(x,.52,z);tire.castShadow=true;g.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.3,12),frameMat);hub.rotation.z=Math.PI/2;hub.position.copy(tire.position);g.add(hub);wheels.push(tire);}
+  const wheels=[];for(const x of [-1.18,1.18])for(const z of [-1.35,1.35]){
+    const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.30,24),darkCar);tire.rotation.z=Math.PI/2;tire.position.set(x,.52,z);tire.castShadow=true;g.add(tire);
+    const arch=new THREE.Mesh(new THREE.TorusGeometry(.49,.075,8,24),darkCar);arch.rotation.y=Math.PI/2;arch.position.set(x>0?1.13:-1.13,.54,z);g.add(arch);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.32,16),frameMat);hub.rotation.z=Math.PI/2;hub.position.copy(tire.position);g.add(hub);
+    const hubCap=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.335,12),paint);hubCap.rotation.z=Math.PI/2;hubCap.position.copy(tire.position);g.add(hubCap);
+    for(let tread=0;tread<12;tread++){const rib=new THREE.Mesh(new THREE.BoxGeometry(.31,.035,.075),darkCar);rib.position.set(x>0?1.18:-1.18,.52,z);rib.rotation.x=tread*Math.PI/6;g.add(rib);}
+    wheels.push(tire);
+  }
   const headMat=new THREE.MeshBasicMaterial({color:0xffe9b5}),tailMat=new THREE.MeshBasicMaterial({color:0xc83228});for(const x of [-.78,.78]){const h=new THREE.Mesh(new THREE.BoxGeometry(.48,.18,.05),headMat);h.position.set(x,1.05,-2.14);g.add(h);const t=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.06),tailMat);t.position.set(x,1.03,2.14);g.add(t);}
   const grille=new THREE.Mesh(new THREE.BoxGeometry(1.05,.34,.055),darkCar);grille.position.set(0,.91,-2.16);g.add(grille);
   for(let k=0;k<5;k++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.92,.025,.025),frameMat);bar.position.set(0,.79+k*.055,-2.2);g.add(bar);}
@@ -680,6 +702,7 @@ function buildExterior(){
   g.userData.wheels=wheels;return g;
  }
  const suv=makeCar(0x3c4a4d);suv.position.set(54,0,0);suv.rotation.y=-Math.PI/2;scene.add(suv);WORLD.car=suv;
+ WORLD.carCollider={x0:51.6,x1:56.4,y0:0,y1:2.25,z0:-2.4,z1:2.4};BOXES.push(WORLD.carCollider);
  const van=makeCar(0x777b72);van.position.set(70,0,-17);van.rotation.y=Math.PI;scene.add(van);
  const sedan=makeCar(0x283a50);sedan.position.set(90,0,16);sedan.rotation.y=Math.PI/2;scene.add(sedan);
  // Os veículos estacionados também bloqueiam o jogador e o SUV dirigível.
@@ -697,8 +720,20 @@ function updateWorldPrompt(){
 }
 function interactWorld(){
  if(!inGame)return;
- if(WORLD.driving){WORLD.driving=false;WORLD.carSpeed=0;P.x=WORLD.car.position.x+Math.cos(WORLD.car.rotation.y)*2.2;P.z=WORLD.car.position.z-Math.sin(WORLD.car.rotation.y)*2.2;P.y=0;P.yaw=WORLD.car.rotation.y;P.vx=P.vz=P.vy=0;return;}
- const car=WORLD.car;if(Math.hypot(P.x-car.position.x,P.z-car.position.z)<4.8){WORLD.driving=true;WORLD.carSpeed=0;P.x=car.position.x;P.z=car.position.z;P.y=0;return;}
+ const car=WORLD.car;
+ if(WORLD.driving){
+  const a=car.rotation.y, candidates=[
+   {x:car.position.x+Math.cos(a)*2.65,z:car.position.z-Math.sin(a)*2.65},
+   {x:car.position.x-Math.cos(a)*2.65,z:car.position.z+Math.sin(a)*2.65},
+   {x:car.position.x-Math.sin(a)*2.65,z:car.position.z-Math.cos(a)*2.65}
+  ];
+  const exit=candidates.find(p=>!collides(p.x,0,p.z,P.r,P.h,WORLD.carCollider));
+  if(!exit){setStatus('Sem espaço para sair do veículo.',true);return;}
+  WORLD.driving=false;WORLD.carSpeed=0;P.x=exit.x;P.z=exit.z;P.y=0;P.yaw=car.rotation.y;P.vx=P.vz=P.vy=0;return;
+ }
+ if(Math.hypot(P.x-car.position.x,P.z-car.position.z)<4.8&&!collides(car.position.x,0,car.position.z,1.4,1.8,WORLD.carCollider)){
+  WORLD.driving=true;WORLD.carSpeed=0;P.x=car.position.x;P.z=car.position.z;P.y=0;return;
+ }
  if(P.x>33&&P.x<45&&Math.abs(P.z)<9)WORLD.gateTarget=WORLD.gateTarget>.5?0:7.1;
 }
 function updateVehicle(dt){
@@ -706,7 +741,14 @@ function updateVehicle(dt){
  WORLD.carSpeed+=throttle*(throttle>0?12:8)*dt;WORLD.carSpeed*=Math.exp(-(throttle===0?1.25:.18)*dt);WORLD.carSpeed=clamp(WORLD.carSpeed,-6,17);
  car.rotation.y-=steer*dt*clamp(Math.abs(WORLD.carSpeed)/5,0,1)*1.45*Math.sign(WORLD.carSpeed||1);
  const fx=-Math.sin(car.rotation.y),fz=-Math.cos(car.rotation.y),nx=car.position.x+fx*WORLD.carSpeed*dt,nz=car.position.z+fz*WORLD.carSpeed*dt;
- if(!collides(nx,0,nz,1.35,1.75)&&nx<WORLD_BOUNDS-2&&nx>ARENA+1&&Math.abs(nz)<53){car.position.x=nx;car.position.z=nz;}else WORLD.carSpeed=0;
+ const ca=Math.cos(car.rotation.y),sa=Math.sin(car.rotation.y);
+ const corners=[[-1.08,-1.88],[1.08,-1.88],[-1.08,1.88],[1.08,1.88]];
+ let blocked=false;
+ for(const [lx,lz] of corners){const cx=nx+lx*ca+lz*sa,cz=nz-lx*sa+lz*ca;if(collides(cx,0,cz,.42,1.85,WORLD.carCollider)){blocked=true;break;}}
+ if(!blocked&&nx<WORLD_BOUNDS-2&&nx>ARENA+1&&Math.abs(nz)<53){
+  car.position.x=nx;car.position.z=nz;
+  WORLD.carCollider.x0=nx-2.4;WORLD.carCollider.x1=nx+2.4;WORLD.carCollider.z0=nz-2.4;WORLD.carCollider.z1=nz+2.4;
+ }else WORLD.carSpeed=0;
  for(const wheel of car.userData.wheels)wheel.rotation.x-=WORLD.carSpeed*dt*1.8;
  P.x=car.position.x;P.z=car.position.z;P.y=0;P.yaw=car.rotation.y;P.vx=P.vz=0;
  camera.position.set(car.position.x-fx*7,3.25,car.position.z-fz*7);camera.lookAt(car.position.x+fx*3,1.1,car.position.z+fz*3);camera.fov=68;camera.updateProjectionMatrix();
@@ -1021,9 +1063,10 @@ function startAmbient() {                       // zumbido grave de fundo da are
 }
 
 /* ---------- colisão ---------- */
-function collides(px, py, pz, r, h) {
+function collides(px, py, pz, r, h, skip = null) {
   for (let i = 0; i < BOXES.length; i++) {
     const b = BOXES[i];
+    if (b === skip) continue;
     if (px + r > b.x0 && px - r < b.x1 && py + h > b.y0 && py < b.y1 && pz + r > b.z0 && pz - r < b.z1) return b;
   }
   return null;
