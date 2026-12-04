@@ -510,7 +510,7 @@ function addBox(cx, cz, w, h, d, mat, y0 = 0) {
   const geo = new THREE.BoxGeometry(w, h, d); scaleBoxUV(geo, w, h, d);
   const m = new THREE.Mesh(geo, mat);
   m.position.set(cx, y0 + h / 2, cz); m.castShadow = true; m.receiveShadow = true; scene.add(m);
-  BOXES.push({ x0: cx - w / 2, x1: cx + w / 2, y0, y1: y0 + h, z0: cz - d / 2, z1: cz + d / 2 });
+  BOXES.push({ x0: cx - w / 2, x1: cx + w / 2, y0, y1: y0 + h, z0: cz - d / 2, z1: cz + d / 2, mesh:m });
 }
 function buildWorld() {
   const fg = new THREE.PlaneGeometry(ARENA * 2 + 2, ARENA * 2 + 2);
@@ -833,7 +833,15 @@ function editorRootFor(obj){let root=obj;while(root.parent&&root.parent!==scene)
 function editorInitTargets(){
  editorTargets=scene.children.filter(o=>o!==camera&&o!==localG&&o!==enemyG&&o!==gunRoot&&o.isObject3D&&o.visible!==false&&(o.isMesh||o.isGroup)&&!(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry')&&(o.isMesh||o.children.some(c=>c.isMesh)));
  editorTargets.forEach((o,i)=>{if(!o.userData.editorId)o.userData.editorId='scene-object-'+i;});
- try{const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'{}');for(const o of editorTargets){const v=saved[o.userData.editorId];if(!v)continue;o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;}}catch(e){console.warn('[DUELO] Layout salvo não pôde ser carregado.',e);}
+ try{const saved=JSON.parse(localStorage.getItem(editorStoreKey)||'{}');for(const o of editorTargets){const v=saved[o.userData.editorId];if(!v)continue;o.position.set(...v.p);o.rotation.set(...v.r);o.scale.set(...v.s);o.visible=v.visible!==false;editorSyncCollider(o);}}catch(e){console.warn('[DUELO] Layout salvo não pôde ser carregado.',e);}
+}
+function editorSyncCollider(o){
+ for(const b of BOXES){if(b.mesh!==o)continue;
+  const p=o.geometry&&o.geometry.parameters;if(!p)continue;
+  const w=p.width*o.scale.x,d=p.depth*o.scale.z,h=p.height*o.scale.y,c=Math.cos(o.rotation.y),sn=Math.sin(o.rotation.y);
+  const ex=Math.abs(c)*w/2+Math.abs(sn)*d/2,ez=Math.abs(sn)*w/2+Math.abs(c)*d/2;
+  b.x0=o.position.x-ex;b.x1=o.position.x+ex;b.z0=o.position.z-ez;b.z1=o.position.z+ez;b.y0=o.position.y-h/2;b.y1=o.position.y+h/2;
+ }
 }
 function editorSave(){
  const data={};for(const o of editorTargets)data[o.userData.editorId]={p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray(),visible:o.visible};
@@ -847,7 +855,7 @@ function editorEnter(){
  if(inGame||editorMode)return;editorInitTargets();editorMode=true;editorSelect(null);
  $('menu').classList.add('hidden');$('hud').classList.add('hidden');$('pause').classList.add('hidden');$('end').classList.add('hidden');
  $('editorPanel').classList.add('active');$('editorCrosshair').style.display='block';
- camera.position.set(0,92,105);camera.lookAt(0,0,0);camera.fov=58;camera.updateProjectionMatrix();
+ enemyG.visible=false;localG.visible=false;guns.forEach(g=>g.visible=false);camera.position.set(0,92,105);camera.lookAt(0,0,0);camera.fov=58;camera.updateProjectionMatrix();
 }
 function editorExit(){if(!editorMode)return;editorSave();editorMode=false;editorDragging=false;editorSelect(null);$('editorPanel').classList.remove('active');$('editorCrosshair').style.display='none';$('menu').classList.remove('hidden');}
 function editorPointerDown(e){
@@ -860,7 +868,7 @@ function editorPointerDown(e){
 }
 function editorPointerMove(e){
  if(!editorMode||!editorDragging||!editorSelected)return;const r=renderer.domElement.getBoundingClientRect();editorMouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);editorRay.setFromCamera(editorMouse,camera);
- if(editorRay.ray.intersectPlane(editorGround,editorHit)){editorSelected.position.x=editorHit.x+editorOffset.x;editorSelected.position.z=editorHit.z+editorOffset.z;if(editorHelper)editorHelper.update();}
+ if(editorRay.ray.intersectPlane(editorGround,editorHit)){editorSelected.position.x=editorHit.x+editorOffset.x;editorSelected.position.z=editorHit.z+editorOffset.z;editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();}
 }
 renderer.domElement.addEventListener('pointerdown',editorPointerDown);renderer.domElement.addEventListener('pointermove',editorPointerMove);addEventListener('pointerup',()=>{editorDragging=false;});
 renderer.domElement.addEventListener('wheel',e=>{if(!editorMode)return;e.preventDefault();camera.position.y=clamp(camera.position.y+Math.sign(e.deltaY)*4,28,150);camera.lookAt(0,0,0);},{passive:false});
@@ -872,7 +880,7 @@ addEventListener('keydown',e=>{
  else if(e.code==='KeyQ')editorSelected.rotation.y+=Math.PI/36;else if(e.code==='KeyE')editorSelected.rotation.y-=Math.PI/36;
  else if(e.code==='PageUp')editorSelected.position.y+=step;else if(e.code==='PageDown')editorSelected.position.y-=step;
  else if(e.code==='Delete'){editorSelected.visible=false;editorSelect(null);}else return;
- e.preventDefault();if(editorHelper)editorHelper.update();
+ e.preventDefault();editorSyncCollider(editorSelected);if(editorHelper)editorHelper.update();
 });
 $('btnEditor').onclick=editorEnter;$('editorSave').onclick=editorSave;$('editorExit').onclick=editorExit;
 $('editorDelete').onclick=()=>{if(editorSelected){editorSelected.visible=false;editorSelect(null);}};
